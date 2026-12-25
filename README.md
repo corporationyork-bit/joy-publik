@@ -1,0 +1,11 @@
+# Joy Karya Mandiri — Mesin Video Otomatis (Publik)
+
+- **Badan Hukum:** Perseroan Perorangan AHU - KBLI 62191
+- **Founder:** Ade Kurnia Sandy
+- **Lokasi:** Jakarta Barat
+- **WhatsApp:** 081818120071
+- **Email Resmi:** joykaryamandiri@gmail.com
+
+## Catatan Penggunaan
+- Aplikasi ini menggunakan model **BYOK (Bring Your Own Key)** untuk API key.
+- Data sensitif usaha (NPWP, rekening bank, dan tautan pembayaran) tidak dipublikasikan di repositori ini.
