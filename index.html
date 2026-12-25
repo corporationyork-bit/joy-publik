@@ -151,6 +151,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
 <div id="kunci" hidden><div class="card"><h3 id="kt"></h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button id="masuk">Masuk</button><button class="w" id="lupa">Lupa PIN</button><button class="w" id="batal">Batal</button></div></div>
 
 <script>
+window.JKM_LICENSE_ENDPOINT = 'https://jkm-license-gate.joykaryamandiri.workers.dev';
 const $=s=>document.querySelector(s);
 const W=720,H=1280;
 const MODUL_URUT=['das','cht','med','ase','per'];
@@ -610,7 +611,7 @@ $('#bersihNow').onclick=()=>bersihkanKadaluarsa();
 $('#overrideReq').onclick=()=>{simpanLS('mv_req_override',tglLokal());syncRequestLock();alert('Request hari ini dibuka.')};
 onbeforeunload=()=>busy||undefined;
 
-/* ---------- PIN + sesi tahan refresh + lisensi opsional ---------- */
+/* ---------- PIN + sesi tahan refresh + lisensi worker ---------- */
 const DASAR='90da8c232af6b76899eccda1dd504e8fff9ec1a15f96ce03fa0c8566f2b18267';
 async function acak(p){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
@@ -626,13 +627,24 @@ async function cekLisensiBackend(pin,verifyOnly=false){
   const ep=window.JKM_LICENSE_ENDPOINT;
   if(!ep)return {ok:true};
   const token=sessionStorage.getItem('mv_session_token')||'';
-  const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,deviceId:deviceId(),token,verifyOnly})});
+  const headers={'Content-Type':'application/json'};
+  if(token)headers.Authorization='Bearer '+token;
+  const payload=verifyOnly
+    ?{action:'verify',deviceId:deviceId(),token}
+    :{action:'login',pin,deviceId:deviceId()};
+  const r=await fetch(ep,{method:'POST',headers,body:JSON.stringify(payload)});
   const j=await r.json().catch(()=>({}));
-  return r.ok&&j.allowed!==false?{ok:true,token:j.token||token}:{ok:false,msg:j.message||'Lisensi ditolak atau batas perangkat tercapai.'};
+  return r.ok&&j.allowed!==false
+    ?{ok:true,token:j.token||token}
+    :{ok:false,msg:j.message||'Lisensi ditolak atau batas perangkat tercapai.'};
 }
 function simpanSesi(token){
   sessionStorage.setItem('mv_session_ok','1');
   if(token)sessionStorage.setItem('mv_session_token',token);
+}
+function hapusSesi(){
+  sessionStorage.removeItem('mv_session_ok');
+  sessionStorage.removeItem('mv_session_token');
 }
 function sesiAktif(){return sessionStorage.getItem('mv_session_ok')==='1'}
 
@@ -644,7 +656,7 @@ function minta(t){
 }
 $('#masuk').onclick=async()=>{
   if(Date.now()<tahan)return alert('Terlalu banyak salah. Tunggu 30 detik.');
-  const pinVal=$('#pin').value;
+  const pinVal=$('#pin').value.trim();
   if(await acak(pinVal)!=get('mv_pin',DASAR)){if(++salah>=5){tahan=Date.now()+30000;salah=0}return alert('PIN salah')}
   const cek=await cekLisensiBackend(pinVal,false).catch(()=>({ok:false,msg:'Gagal terhubung ke server lisensi.'}));
   if(!cek.ok)return alert(cek.msg);
@@ -653,8 +665,15 @@ $('#masuk').onclick=async()=>{
   if(tujuan)buka(tujuan,true);
 };
 $('#batal').onclick=()=>$('#kunci').hidden=true;
-$('#lupa').onclick=()=>{if(confirm('Reset PIN ke PIN dasar owner?')){localStorage.removeItem('mv_pin');sessionStorage.removeItem('mv_session_ok');sessionStorage.removeItem('mv_session_token');alert('PIN sudah direset.')}};
-$('#kunciManual').onclick=()=>{sessionStorage.removeItem('mv_session_ok');sessionStorage.removeItem('mv_session_token');minta(null)};
+$('#lupa').onclick=()=>{if(confirm('Reset PIN ke PIN dasar owner?')){localStorage.removeItem('mv_pin');hapusSesi();alert('PIN sudah direset.')}};
+$('#kunciManual').onclick=async()=>{
+  const ep=window.JKM_LICENSE_ENDPOINT;
+  const token=sessionStorage.getItem('mv_session_token')||'';
+  if(ep&&token){
+    await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'logout',deviceId:deviceId(),token})}).catch(()=>{});
+  }
+  hapusSesi();minta(null);
+};
 $('#gantiPin').onclick=async()=>{
   const a=$('#p1').value;
   if(!/^\d{6,}$/.test(a)||a!=$('#p2').value)return alert('PIN minimal 6 angka dan harus sama');
@@ -782,7 +801,7 @@ $('#reset').onclick=async()=>{
   if(busy||$('#ketik').value.trim()!='reset')return alert('Ketik: reset');
   await op('readwrite',s=>s.clear());
   ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
-  sessionStorage.removeItem('mv_session_ok');sessionStorage.removeItem('mv_session_token');
+  hapusSesi();
   simpanLS('mv_keys',[]);location.reload();
 };
 
@@ -851,7 +870,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').cat
     minta(null);
   }else if(window.JKM_LICENSE_ENDPOINT){
     const cek=await cekLisensiBackend('',true).catch(()=>({ok:false,msg:'Gagal memverifikasi sesi lisensi.'}));
-    if(!cek.ok){sessionStorage.removeItem('mv_session_ok');buka('das',false);minta(null)}
+    if(!cek.ok){hapusSesi();buka('das',false);minta(null)}
     else buka(awalTab,false);
   }else{
     buka(awalTab,false);
