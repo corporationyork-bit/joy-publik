@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joy Karya Mandiri — Mesin Video Otomatis</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.55 system-ui,sans-serif;background:#f5f8ff;color:#172033;max-width:640px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid #dbe4f3;border-radius:16px;padding:16px;margin-top:12px;display:grid;gap:10px}
+.kop{border-bottom:3px solid #14284b;padding-bottom:12px}
+.kop h1{font-size:1.35rem;color:#14284b}
+.quote{font-style:italic;color:#52607a;margin:4px 0 8px}
+.grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.92rem}
+.grid dt{font-weight:600;color:#172033}
+.grid dd{margin:0;color:#334155;overflow-wrap:anywhere}
+input,select,button{font:inherit;border-radius:10px;padding:10px;border:1px solid #c5d2ea;width:100%}
+button{background:#2563eb;color:#fff;border:0;font-weight:700;cursor:pointer}
+p.s{font-size:.85rem;color:#52607a}
+</style>
+</head>
+<body>
+  <header class="card kop">
+    <h1>JOY KARYA MANDIRI</h1>
+    <p class="quote">“Ubah uang menjadi sebuah aset dan Membangun ekosistem digital yang membuat uang bekerja untuk Anda”</p>
+    <dl class="grid">
+      <dt>Nama usaha</dt><dd>: Joy Karya Mandiri — Usaha Jasa Digital</dd>
+      <dt>Badan Hukum</dt><dd>: Perseroan Perorangan AHU - KBLI 62191</dd>
+      <dt>Founder</dt><dd>: Ade Kurnia Sandy</dd>
+      <dt>Lokasi</dt><dd>: Jakarta Barat</dd>
+      <dt>Kontak WhatsApp</dt><dd>: 081818120071</dd>
+      <dt>Email Resmi</dt><dd>: joykaryamandiri@gmail.com</dd>
+    </dl>
+  </header>
+
+  <section class="card">
+    <b>Akses BYOK (API Key Pribadi)</b>
+    <p class="s">Untuk versi publik, pengguna memakai API key Gemini masing-masing agar kuota dan penagihan tetap berada di kendali pengguna.</p>
+    <input id="apiKey" type="password" placeholder="Tempel API key Gemini milik Anda">
+    <select id="durasi">
+      <option value="9">9 adegan</option>
+      <option value="11" selected>11 adegan</option>
+      <option value="15">15 adegan</option>
+    </select>
+    <button id="simpanKey">Simpan API Key di Browser Ini</button>
+    <p class="s" id="infoKey">Belum ada API key tersimpan.</p>
+  </section>
+
+  <script>
+    const elKey = document.querySelector('#apiKey');
+    const elInfo = document.querySelector('#infoKey');
+    const tersimpan = localStorage.getItem('jkm_pub_gemini_key') || '';
+    if (tersimpan) elInfo.textContent = 'API key tersimpan lokal (••••' + tersimpan.slice(-4) + ').';
+    document.querySelector('#simpanKey').onclick = () => {
+      const val = elKey.value.trim();
+      if (!val) return alert('Masukkan API key terlebih dahulu.');
+      localStorage.setItem('jkm_pub_gemini_key', val);
+      elKey.value = '';
+      elInfo.textContent = 'API key tersimpan lokal (••••' + val.slice(-4) + ').';
+    };
+  </script>
+</body>
+</html>
