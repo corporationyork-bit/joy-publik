@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14284b">
+<link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
 <title>Mesin Video — Joy Karya Mandiri</title>
 <style>
@@ -22,8 +24,9 @@ progress{width:100%}
 p.s{font-size:.85rem;color:#52607a;white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 header{display:flex;gap:10px;align-items:center}header img{width:48px;height:48px;object-fit:cover}
-nav.modul{margin-top:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-nav.modul button{padding:9px 4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:4px}
+nav.modul{margin-top:10px;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.modul::-webkit-scrollbar{display:none}
+nav.modul button{flex:0 0 calc(20% - 3.2px);min-width:86px;scroll-snap-align:start;padding:9px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:4px}
 .cnt{background:#ef4444;color:#fff;border-radius:999px;padding:0 5px;font-size:10px;line-height:1.5;font-weight:700}
 .livebar{margin-top:8px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dbe4f3;border-radius:12px;padding:8px 12px;font-size:.82rem;color:#172033}
 .dot{width:10px;height:10px;border-radius:50%;background:#94a3b8;flex:none}
@@ -42,13 +45,16 @@ select{font:inherit;font-size:15px;padding:10px;border-radius:10px;width:100%}
 .isi{display:none;gap:8px;grid-template-columns:minmax(0,1fr)}.sw:has(input:checked)+.isi{display:grid}
 #kunci{position:fixed;inset:0;background:#f5f8ff;padding:12vh 20px;z-index:5;overflow:auto}
 textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid #c5d2ea;width:100%}#obrolan{max-height:50vh;overflow:auto;display:grid;gap:6px}#obrolan p{background:#eef2fb;padding:10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#obrolan p.me{background:#dbeafe}
-.kop{justify-content:center;background:#fff;margin:-14px -14px 10px;padding:14px 10px;border-bottom:4px solid #14284b;box-shadow:0 3px 0 #fff,0 4px 0 #14284b}.kop img{width:60px;height:60px;flex:none;margin:0}.kop div{min-width:0}.kop h1{font-size:clamp(1.05rem,5.5vw,1.45rem);color:#14284b;line-height:1.2}.kop p{font-style:italic;color:#52607a;font-size:.9rem}
+.kop{justify-content:center;background:#fff;margin:-14px -14px 10px;padding:14px 10px;border-bottom:4px solid #14284b;box-shadow:0 3px 0 #fff,0 4px 0 #14284b}.kop img{width:60px;height:60px;flex:none;margin:0;border-radius:12px}.kop div{min-width:0}.kop h1{font-size:clamp(1.05rem,5.5vw,1.45rem);color:#14284b;line-height:1.2}.kop p{font-style:italic;color:#52607a;font-size:.9rem}
 .badge{font-size:.78rem;background:#eef2fb;color:#1e3a8a;padding:4px 8px;border-radius:8px;display:inline-block}
 .profil-box{text-align:center}
 .profil-box .quote{font-style:italic;color:#52607a;margin:4px 0 8px}
 .profil-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;font-size:.9rem}
 .profil-grid dt{font-weight:600;color:#172033}
 .profil-grid dd{margin:0;color:#334155;overflow-wrap:anywhere}
+#stage{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#stage::-webkit-scrollbar{display:none}
+#stage>section{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0}
 </style>
 </head>
 <body>
@@ -60,7 +66,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
   </div>
 </header>
 <h3 id="nama">Mesin Video Otomatis</h3>
-<nav class="modul">
+<nav class="modul" id="navModul" aria-label="Navigasi modul">
   <button data-t="das">Dasbor</button>
   <button class="w" data-t="cht">Chat</button>
   <button class="w" data-t="med">Medsos</button>
@@ -87,68 +93,72 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
   </div>
 </template>
 
-<section id="das">
-  <div class="card profil"></div>
-  <div class="card">
-    <b>Request video</b>
-    <input id="topik" placeholder="Masukkan topik request (mis. overthinking, burnout, relasi)">
-    <select id="jml">
-      <option value="9">9 adegan</option>
-      <option value="11" selected>11 adegan</option>
-      <option value="15">15 adegan</option>
-      <option value="20">20 adegan</option>
-    </select>
-    <button id="go">Buat video</button>
-    <progress id="bar" max="100" value="0"></progress>
-    <p class="s" id="status">Paket otomatis psikologi 5x11 mulai 05:00 (slot 10:00–21:00).</p>
-    <div id="live"></div>
-  </div>
-</section>
-
-<section id="cht" hidden>
-  <div class="card"><b>Chat agency / asisten</b><div id="obrolan"></div>
-  <textarea id="msg" rows="3" placeholder="Tulis pesan..."></textarea>
-  <input id="berkas" type="file" accept="image/*,application/pdf,.txt,.md,.html,.js,.json,.csv">
-  <button id="kirim">Kirim</button>
-  <div class="row"><button class="w" id="mik">🎤 Suara</button><button class="w" id="baca">🔊 Bacakan</button><button class="r" id="hapusChat">Hapus chat</button></div></div>
-</section>
-
-<section id="med" hidden>
-  <div class="card">
-    <b>Jadwal &amp; upload medsos otomatis</b>
-    <input id="webhook" placeholder="Webhook upload medsos (URL n8n / Make / server)">
-    <p class="s" id="jadwalInfo"></p>
-    <div class="row">
-      <button class="g" id="cekNow">Proses slot jatuh tempo</button>
-      <button class="w" id="bersihNow">Bersihkan &gt;24 jam</button>
+<div id="stage">
+  <section id="das" data-t="das">
+    <div class="card profil"></div>
+    <div class="card">
+      <b>Request video</b>
+      <input id="topik" placeholder="Masukkan topik request (mis. overthinking, burnout, relasi)">
+      <select id="jml">
+        <option value="9">9 adegan</option>
+        <option value="11" selected>11 adegan</option>
+        <option value="15">15 adegan</option>
+        <option value="20">20 adegan</option>
+      </select>
+      <button id="go">Buat video</button>
+      <progress id="bar" max="100" value="0"></progress>
+      <p class="s" id="status">Paket otomatis psikologi 5x11 mulai 05:00 (slot 10:00–21:00).</p>
+      <div id="live"></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="ase" hidden><h3 style="margin-top:16px">Asset video</h3><div id="list"></div></section>
+  <section id="cht" data-t="cht">
+    <div class="card"><b>Chat agency / asisten</b><div id="obrolan"></div>
+    <textarea id="msg" rows="3" placeholder="Tulis pesan..."></textarea>
+    <input id="berkas" type="file" accept="image/*,application/pdf,.txt,.md,.html,.js,.json,.csv">
+    <button id="kirim">Kirim</button>
+    <div class="row"><button class="w" id="mik">🎤 Suara</button><button class="w" id="baca">🔊 Bacakan</button><button class="r" id="hapusChat">Hapus chat</button></div></div>
+  </section>
 
-<section id="per" hidden>
-<div class="card m"><label class="sw"><b>Profil kantor</b><input type="checkbox"><i></i></label><div class="isi"><div class="profil"></div></div></div>
-<div class="card m"><label class="sw"><b>Kontrol otomatis 05:00 &amp; request</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="ruleInfo"></p><button class="w" id="overrideReq">Buka kunci request hari ini</button></div></div>
-<div class="card m"><label class="sw"><b>Ganti PIN</b><input type="checkbox"><i></i></label><div class="isi"><input id="p1" type="password" inputmode="numeric" placeholder="PIN baru (min. 6 angka)"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="gantiPin">Simpan PIN</button></div></div>
-<div class="card m"><label class="sw"><b>API key</b><input type="checkbox"><i></i></label><div class="isi"><select id="jenis"><option>Gemini</option><option>Groq</option><option>Hugging Face</option><option>OpenRouter</option><option>Lainnya</option></select><input id="label" placeholder="Nama (opsional)"><input id="key" type="password" placeholder="Tempel API key"><button id="tambah">Simpan & periksa</button><div id="keys"></div><p class="s">Rotasi otomatis A → B → C tanpa menurunkan kualitas. Kuota harian reset otomatis besok.</p></div></div>
-<div class="card m" id="mKop"><label class="sw"><b>Edit kop aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="kopNama" placeholder="Nama di kop"><input id="kopTag" placeholder="Semboyan di kop"><p class="s">Matikan tombol untuk menyimpan. Logo diubah di modul Logo aplikasi.</p></div></div>
-<div class="card m" id="mNama"><label class="sw"><b>Nama mesin</b><input type="checkbox"><i></i></label><div class="isi"><input id="inNama"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
-<div class="card m" id="mLogo"><label class="sw"><b>Logo aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="inLogo" type="file" accept="image/*"><img id="pratinjau" width="96"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
-<div class="card m"><label class="sw"><b>Optimalisasi & keamanan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="opt"></p><button id="optNow">Jalankan sekarang</button></div></div>
-<div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
-</section>
+  <section id="med" data-t="med">
+    <div class="card">
+      <b>Jadwal &amp; upload medsos otomatis</b>
+      <input id="webhook" placeholder="Webhook upload medsos (URL n8n / Make / server)">
+      <p class="s" id="jadwalInfo"></p>
+      <div class="row">
+        <button class="g" id="cekNow">Proses slot jatuh tempo</button>
+        <button class="w" id="bersihNow">Bersihkan &gt;24 jam</button>
+      </div>
+    </div>
+  </section>
 
-<div id="kunci"><div class="card"><h3 id="kt"></h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button id="masuk">Masuk</button><button class="w" id="lupa">Lupa PIN</button><button class="w" id="batal">Batal</button></div></div>
+  <section id="ase" data-t="ase"><h3 style="margin-top:16px">Asset video</h3><div id="list"></div></section>
+
+  <section id="per" data-t="per">
+    <div class="card m"><label class="sw"><b>Profil kantor</b><input type="checkbox"><i></i></label><div class="isi"><div class="profil"></div></div></div>
+    <div class="card m"><label class="sw"><b>Kontrol otomatis 05:00 &amp; request</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="ruleInfo"></p><button class="w" id="overrideReq">Buka kunci request hari ini</button></div></div>
+    <div class="card m"><label class="sw"><b>Ganti PIN</b><input type="checkbox"><i></i></label><div class="isi"><input id="p1" type="password" inputmode="numeric" placeholder="PIN baru (min. 6 angka)"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="gantiPin">Simpan PIN</button></div></div>
+    <div class="card m"><label class="sw"><b>API key</b><input type="checkbox"><i></i></label><div class="isi"><select id="jenis"><option>Gemini</option><option>Groq</option><option>Hugging Face</option><option>OpenRouter</option><option>Lainnya</option></select><input id="label" placeholder="Nama (opsional)"><input id="key" type="password" placeholder="Tempel API key"><button id="tambah">Simpan &amp; periksa</button><div id="keys"></div><p class="s">Rotasi otomatis A → B → C tanpa menurunkan kualitas. Kuota harian reset otomatis besok.</p></div></div>
+    <div class="card m" id="mKop"><label class="sw"><b>Edit kop aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="kopNama" placeholder="Nama di kop"><input id="kopTag" placeholder="Semboyan di kop"><p class="s">Matikan tombol untuk menyimpan. Logo diubah di modul Logo aplikasi.</p></div></div>
+    <div class="card m" id="mNama"><label class="sw"><b>Nama mesin</b><input type="checkbox"><i></i></label><div class="isi"><input id="inNama"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
+    <div class="card m" id="mLogo"><label class="sw"><b>Logo aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="inLogo" type="file" accept="image/*"><img id="pratinjau" width="96"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
+    <div class="card m"><label class="sw"><b>Optimalisasi &amp; keamanan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="opt"></p><button id="optNow">Jalankan sekarang</button></div></div>
+    <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin mengunci manual.</p><button class="w" id="kunciManual">Kunci layar sekarang</button></div></div>
+    <div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
+  </section>
+</div>
+
+<div id="kunci" hidden><div class="card"><h3 id="kt"></h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button id="masuk">Masuk</button><button class="w" id="lupa">Lupa PIN</button><button class="w" id="batal">Batal</button></div></div>
 
 <script>
 const $=s=>document.querySelector(s);
 const W=720,H=1280;
+const MODUL_URUT=['das','cht','med','ase','per'];
 const JADWAL_SLOT=['10:00','14:00','17:00','19:00','21:00'];
 const JAM_MULAI_AUTO='05:00';
 const HARI_MS=24*60*60*1000;
-let AC,busy=false,batchRunning=false;
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let AC,busy=false,batchRunning=false,activeTab='das',scrollSyncTimer=null;
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}};
 let keys=get('mv_keys',null);
 if(!keys){const k=get('mv_key','')||(get('jkm_v1',{}).keys||[]).find(k=>/^(AIza|AQ\.)/.test(k));keys=k?[{jenis:'Gemini',nama:'',key:k}]:[]}
 const tglLokal=()=>new Date().toLocaleDateString('en-CA');
@@ -600,7 +610,7 @@ $('#bersihNow').onclick=()=>bersihkanKadaluarsa();
 $('#overrideReq').onclick=()=>{simpanLS('mv_req_override',tglLokal());syncRequestLock();alert('Request hari ini dibuka.')};
 onbeforeunload=()=>busy||undefined;
 
-/* ---------- PIN + hook lisensi backend opsional ---------- */
+/* ---------- PIN + sesi tahan refresh + lisensi opsional ---------- */
 const DASAR='90da8c232af6b76899eccda1dd504e8fff9ec1a15f96ce03fa0c8566f2b18267';
 async function acak(p){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
@@ -612,13 +622,20 @@ function deviceId(){
   if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));localStorage.setItem('mv_device_id',id)}
   return id;
 }
-async function cekLisensiBackend(pin){
+async function cekLisensiBackend(pin,verifyOnly=false){
   const ep=window.JKM_LICENSE_ENDPOINT;
   if(!ep)return {ok:true};
-  const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,deviceId:deviceId()})});
+  const token=sessionStorage.getItem('mv_session_token')||'';
+  const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,deviceId:deviceId(),token,verifyOnly})});
   const j=await r.json().catch(()=>({}));
-  return r.ok&&j.allowed!==false?{ok:true,token:j.token||''}:{ok:false,msg:j.message||'Lisensi ditolak atau batas perangkat tercapai.'};
+  return r.ok&&j.allowed!==false?{ok:true,token:j.token||token}:{ok:false,msg:j.message||'Lisensi ditolak atau batas perangkat tercapai.'};
 }
+function simpanSesi(token){
+  sessionStorage.setItem('mv_session_ok','1');
+  if(token)sessionStorage.setItem('mv_session_token',token);
+}
+function sesiAktif(){return sessionStorage.getItem('mv_session_ok')==='1'}
+
 let tujuan=null,salah=0,tahan=0;
 function minta(t){
   tujuan=t;$('#kunci').hidden=false;$('#pin').value='';
@@ -629,30 +646,62 @@ $('#masuk').onclick=async()=>{
   if(Date.now()<tahan)return alert('Terlalu banyak salah. Tunggu 30 detik.');
   const pinVal=$('#pin').value;
   if(await acak(pinVal)!=get('mv_pin',DASAR)){if(++salah>=5){tahan=Date.now()+30000;salah=0}return alert('PIN salah')}
-  const cek=await cekLisensiBackend(pinVal).catch(()=>({ok:false,msg:'Gagal terhubung ke server lisensi.'}));
+  const cek=await cekLisensiBackend(pinVal,false).catch(()=>({ok:false,msg:'Gagal terhubung ke server lisensi.'}));
   if(!cek.ok)return alert(cek.msg);
-  if(cek.token)localStorage.setItem('mv_session_token',cek.token);
-  salah=0;$('#kunci').hidden=true;if(tujuan)buka(tujuan);
+  simpanSesi(cek.token);
+  salah=0;$('#kunci').hidden=true;
+  if(tujuan)buka(tujuan,true);
 };
 $('#batal').onclick=()=>$('#kunci').hidden=true;
-$('#lupa').onclick=()=>{if(confirm('Reset PIN ke PIN dasar owner?')){localStorage.removeItem('mv_pin');alert('PIN sudah direset.')}};
+$('#lupa').onclick=()=>{if(confirm('Reset PIN ke PIN dasar owner?')){localStorage.removeItem('mv_pin');sessionStorage.removeItem('mv_session_ok');sessionStorage.removeItem('mv_session_token');alert('PIN sudah direset.')}};
+$('#kunciManual').onclick=()=>{sessionStorage.removeItem('mv_session_ok');sessionStorage.removeItem('mv_session_token');minta(null)};
 $('#gantiPin').onclick=async()=>{
   const a=$('#p1').value;
   if(!/^\d{6,}$/.test(a)||a!=$('#p2').value)return alert('PIN minimal 6 angka dan harus sama');
   simpanLS('mv_pin',await acak(a));$('#p1').value=$('#p2').value='';alert('PIN diganti');
 };
-function buka(t){
-  ['das','cht','med','ase','per'].forEach(i=>$('#'+i).hidden=i!=t);
-  document.querySelectorAll('nav.modul button').forEach(b=>b.className=b.dataset.t==t?'':'w');
-  document.querySelectorAll('.m input[type=checkbox]').forEach(c=>c.checked=false);
+
+function sinkronNav(t){
+  activeTab=t;
+  simpanLS('mv_tab',t);
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  document.querySelectorAll('#navModul button').forEach(b=>b.className=b.dataset.t==t?'':'w');
+  const btn=$(`#navModul button[data-t="${t}"]`);
+  if(btn)btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   if(t==='ase')draw();
   if(t==='med')renderJadwalInfo();
   if(t==='per')syncRequestLock();
 }
-document.querySelectorAll('nav.modul button').forEach(b=>b.onclick=()=>{
-  if(busy)return say('Tunggu video selesai dulu.');
-  /das|cht|med/.test(b.dataset.t)?buka(b.dataset.t):minta(b.dataset.t);
+function buka(t,smooth=true){
+  const idx=Math.max(0,MODUL_URUT.indexOf(t));
+  const targetTab=MODUL_URUT[idx];
+  sinkronNav(targetTab);
+  const stage=$('#stage');
+  stage.scrollTo({left:idx*stage.clientWidth,behavior:smooth?'smooth':'auto'});
+}
+document.querySelectorAll('#navModul button').forEach(b=>{
+  b.onclick=()=>{
+    if(busy)return say('Tunggu video selesai dulu.');
+    const t=b.dataset.t;
+    if(/das|cht|med/.test(t)||sesiAktif())buka(t,true);
+    else minta(t);
+  };
 });
+$('#stage').addEventListener('scroll',()=>{
+  clearTimeout(scrollSyncTimer);
+  scrollSyncTimer=setTimeout(()=>{
+    const stage=$('#stage');
+    if(!stage.clientWidth)return;
+    const idx=Math.min(MODUL_URUT.length-1,Math.max(0,Math.round(stage.scrollLeft/stage.clientWidth)));
+    const t=MODUL_URUT[idx];
+    if(t!==activeTab){
+      if(busy){buka(activeTab,true);return}
+      if(/das|cht|med/.test(t)||sesiAktif())sinkronNav(t);
+      else{buka(activeTab,false);minta(t)}
+    }
+  },80);
+},{passive:true});
+window.addEventListener('resize',()=>buka(activeTab,false));
 
 /* ---------- API key ---------- */
 async function periksa(k){
@@ -732,7 +781,8 @@ setInterval(()=>{
 $('#reset').onclick=async()=>{
   if(busy||$('#ketik').value.trim()!='reset')return alert('Ketik: reset');
   await op('readwrite',s=>s.clear());
-  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_session_token'].forEach(k=>localStorage.removeItem(k));
+  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
+  sessionStorage.removeItem('mv_session_ok');sessionStorage.removeItem('mv_session_token');
   simpanLS('mv_keys',[]);location.reload();
 };
 
@@ -786,9 +836,27 @@ $('#baca').onclick=()=>{
 };
 $('#hapusChat').onclick=()=>{if(confirm('Hapus semua chat?')){speechSynthesis.cancel();chat=[];simpanLS('mv_chat',chat);tampil()}};
 
-tampil();isiKop();identitas();daftar();minta(null);optimal();updateIndikator247();
-bersihkanKadaluarsa().catch(()=>{});
-draw().then(()=>syncRequestLock()).catch(e=>say('Penyimpanan tidak tersedia: '+e.message));
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+
+(async function init(){
+  tampil();isiKop();identitas();daftar();optimal();updateIndikator247();
+  bersihkanKadaluarsa().catch(()=>{});
+  await draw().catch(e=>say('Penyimpanan tidak tersedia: '+e.message));
+  await syncRequestLock();
+
+  const hashTab=(location.hash||'').replace('#','');
+  const awalTab=MODUL_URUT.includes(hashTab)?hashTab:(MODUL_URUT.includes(get('mv_tab','das'))?get('mv_tab','das'):'das');
+  if(!sesiAktif()){
+    buka('das',false);
+    minta(null);
+  }else if(window.JKM_LICENSE_ENDPOINT){
+    const cek=await cekLisensiBackend('',true).catch(()=>({ok:false,msg:'Gagal memverifikasi sesi lisensi.'}));
+    if(!cek.ok){sessionStorage.removeItem('mv_session_ok');buka('das',false);minta(null)}
+    else buka(awalTab,false);
+  }else{
+    buka(awalTab,false);
+  }
+})();
 </script>
 </body>
 </html>
