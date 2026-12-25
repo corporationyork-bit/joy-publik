@@ -43,7 +43,7 @@ select{font:inherit;font-size:15px;padding:10px;border-radius:10px;width:100%}
 .sw i:after{content:"";position:absolute;width:22px;height:22px;top:3px;left:3px;border-radius:50%;background:#fff}
 .sw input:checked+i{background:#16a34a}.sw input:checked+i:after{left:23px}
 .isi{display:none;gap:8px;grid-template-columns:minmax(0,1fr)}.sw:has(input:checked)+.isi{display:grid}
-#kunci{position:fixed;inset:0;background:#f5f8ff;padding:12vh 20px;z-index:5;overflow:auto}
+#kunci{position:fixed;inset:0;background:#f5f8ff;padding:8vh 20px;z-index:5;overflow:auto}
 textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid #c5d2ea;width:100%}#obrolan{max-height:50vh;overflow:auto;display:grid;gap:6px}#obrolan p{background:#eef2fb;padding:10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#obrolan p.me{background:#dbeafe}
 .kop{justify-content:center;background:#fff;margin:-14px -14px 10px;padding:14px 10px;border-bottom:4px solid #14284b;box-shadow:0 3px 0 #fff,0 4px 0 #14284b}.kop img{width:60px;height:60px;flex:none;margin:0;border-radius:12px}.kop div{min-width:0}.kop h1{font-size:clamp(1.05rem,5.5vw,1.45rem);color:#14284b;line-height:1.2}.kop p{font-style:italic;color:#52607a;font-size:.9rem}
 .badge{font-size:.78rem;background:#eef2fb;color:#1e3a8a;padding:4px 8px;border-radius:8px;display:inline-block}
@@ -137,28 +137,50 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
   <section id="per" data-t="per">
     <div class="card m"><label class="sw"><b>Profil kantor</b><input type="checkbox"><i></i></label><div class="isi"><div class="profil"></div></div></div>
     <div class="card m"><label class="sw"><b>Kontrol otomatis 05:00 &amp; request</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="ruleInfo"></p><button class="w" id="overrideReq">Buka kunci request hari ini</button></div></div>
-    <div class="card m"><label class="sw"><b>Ganti PIN</b><input type="checkbox"><i></i></label><div class="isi"><input id="p1" type="password" inputmode="numeric" placeholder="PIN baru (min. 6 angka)"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="gantiPin">Simpan PIN</button></div></div>
+    <div class="card m"><label class="sw"><b>Akun &amp; PIN darurat</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="akunInfo">Status akun: belum dicek</p><button class="r" id="logoutBtn" type="button">Keluar akun Supabase</button><input id="p1" type="password" inputmode="numeric" placeholder="PIN darurat baru (min. 6 angka)"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN darurat baru"><button id="gantiPin">Simpan PIN darurat</button></div></div>
     <div class="card m"><label class="sw"><b>API key</b><input type="checkbox"><i></i></label><div class="isi"><select id="jenis"><option>Gemini</option><option>Groq</option><option>Hugging Face</option><option>OpenRouter</option><option>Lainnya</option></select><input id="label" placeholder="Nama (opsional)"><input id="key" type="password" placeholder="Tempel API key"><button id="tambah">Simpan &amp; periksa</button><div id="keys"></div><p class="s">Rotasi otomatis A → B → C tanpa menurunkan kualitas. Kuota harian reset otomatis besok.</p></div></div>
     <div class="card m" id="mKop"><label class="sw"><b>Edit kop aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="kopNama" placeholder="Nama di kop"><input id="kopTag" placeholder="Semboyan di kop"><p class="s">Matikan tombol untuk menyimpan. Logo diubah di modul Logo aplikasi.</p></div></div>
     <div class="card m" id="mNama"><label class="sw"><b>Nama mesin</b><input type="checkbox"><i></i></label><div class="isi"><input id="inNama"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m" id="mLogo"><label class="sw"><b>Logo aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="inLogo" type="file" accept="image/*"><img id="pratinjau" width="96"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m"><label class="sw"><b>Optimalisasi &amp; keamanan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="opt"></p><button id="optNow">Jalankan sekarang</button></div></div>
-    <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin mengunci manual.</p><button class="w" id="kunciManual">Kunci layar sekarang</button></div></div>
-    <div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
+    <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi Supabase tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
+    <div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN darurat mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
   </section>
 </div>
 
-<div id="kunci" hidden><div class="card"><h3 id="kt"></h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button id="masuk">Masuk</button><button class="w" id="lupa">Lupa PIN</button><button class="w" id="batal">Batal</button></div></div>
+<div id="kunci" hidden>
+  <div class="card">
+    <h3 id="kt">Masuk — Joy Karya Mandiri</h3>
+    <form id="formLogin" style="display:grid;gap:8px">
+      <input id="emailLogin" type="email" autocomplete="username" placeholder="Email akun Supabase" required>
+      <input id="passwordLogin" type="password" autocomplete="current-password" placeholder="Password akun" required>
+      <button type="submit" id="masuk">Masuk dengan Akun</button>
+    </form>
+    <p class="s" id="loginMsg"></p>
+    <details>
+      <summary class="s" style="cursor:pointer">Pemulihan darurat lokal (PIN 444033)</summary>
+      <div style="display:grid;gap:8px;margin-top:8px">
+        <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN darurat">
+        <button class="w" type="button" id="masukDarurat">Buka Darurat</button>
+      </div>
+    </details>
+    <button class="w" type="button" id="batal" hidden>Batal</button>
+  </div>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-window.JKM_LICENSE_ENDPOINT = 'https://jkm-license-gate.joykaryamandiri.workers.dev';
+const SUPABASE_URL = 'https://scerajeokddgpeyjredj.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZXJhamVva2RkZ3BleWpyZWRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDkyMzgsImV4cCI6MjExMzUyNTIzOH0.TFBA83k3IxIZwvy9CUY0MCitjUALk7MqY6xOElZ-iOs';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const $=s=>document.querySelector(s);
 const W=720,H=1280;
 const MODUL_URUT=['das','cht','med','ase','per'];
 const JADWAL_SLOT=['10:00','14:00','17:00','19:00','21:00'];
 const JAM_MULAI_AUTO='05:00';
 const HARI_MS=24*60*60*1000;
-let AC,busy=false,batchRunning=false,activeTab='das',scrollSyncTimer=null;
+let AC,busy=false,batchRunning=false,activeTab='das',scrollSyncTimer=null,supabaseSession=null;
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}};
 let keys=get('mv_keys',null);
 if(!keys){const k=get('mv_key','')||(get('jkm_v1',{}).keys||[]).find(k=>/^(AIza|AQ\.)/.test(k));keys=k?[{jenis:'Gemini',nama:'',key:k}]:[]}
@@ -611,74 +633,102 @@ $('#bersihNow').onclick=()=>bersihkanKadaluarsa();
 $('#overrideReq').onclick=()=>{simpanLS('mv_req_override',tglLokal());syncRequestLock();alert('Request hari ini dibuka.')};
 onbeforeunload=()=>busy||undefined;
 
-/* ---------- PIN + sesi tahan refresh + lisensi worker ---------- */
-const DASAR='90da8c232af6b76899eccda1dd504e8fff9ec1a15f96ce03fa0c8566f2b18267';
-async function acak(p){
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
-  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('jkm-video'),iterations:200000},k,256);
-  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* ---------- Supabase Auth + PIN darurat lokal 444033 ---------- */
+const PIN_DARURAT_DEFAULT='444033';
+async function hashPinLokal(p){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jkm-darurat:'+p));
+  return[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-function deviceId(){
-  let id=localStorage.getItem('mv_device_id');
-  if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));localStorage.setItem('mv_device_id',id)}
-  return id;
+function daruratAktif(){return sessionStorage.getItem('jkm_emergency_ok')==='1'}
+function setDaruratAktif(v){
+  if(v)sessionStorage.setItem('jkm_emergency_ok','1');
+  else sessionStorage.removeItem('jkm_emergency_ok');
 }
-async function cekLisensiBackend(pin,verifyOnly=false){
-  const ep=window.JKM_LICENSE_ENDPOINT;
-  if(!ep)return {ok:true};
-  const token=sessionStorage.getItem('mv_session_token')||'';
-  const headers={'Content-Type':'application/json'};
-  if(token)headers.Authorization='Bearer '+token;
-  const payload=verifyOnly
-    ?{action:'verify',deviceId:deviceId(),token}
-    :{action:'login',pin,deviceId:deviceId()};
-  const r=await fetch(ep,{method:'POST',headers,body:JSON.stringify(payload)});
-  const j=await r.json().catch(()=>({}));
-  return r.ok&&j.allowed!==false
-    ?{ok:true,token:j.token||token}
-    :{ok:false,msg:j.message||'Lisensi ditolak atau batas perangkat tercapai.'};
+function sesiAktif(){return Boolean(supabaseSession)||daruratAktif()}
+function updateInfoAkun(){
+  const el=$('#akunInfo');
+  if(!el)return;
+  if(supabaseSession?.user?.email)el.textContent='Akun aktif: '+supabaseSession.user.email;
+  else if(daruratAktif())el.textContent='Mode aktif: Pemulihan darurat lokal (PIN 444033)';
+  else el.textContent='Status akun: belum masuk';
 }
-function simpanSesi(token){
-  sessionStorage.setItem('mv_session_ok','1');
-  if(token)sessionStorage.setItem('mv_session_token',token);
-}
-function hapusSesi(){
-  sessionStorage.removeItem('mv_session_ok');
-  sessionStorage.removeItem('mv_session_token');
-}
-function sesiAktif(){return sessionStorage.getItem('mv_session_ok')==='1'}
 
 let tujuan=null,salah=0,tahan=0;
 function minta(t){
-  tujuan=t;$('#kunci').hidden=false;$('#pin').value='';
-  $('#kt').textContent=t?'Masukkan PIN lagi':'Masuk — Joy Karya Mandiri';
-  $('#lupa').hidden=!!t;$('#batal').hidden=!t;
+  tujuan=t;
+  $('#kunci').hidden=false;
+  $('#pin').value='';
+  $('#loginMsg').textContent='';
+  $('#kt').textContent=t?'Verifikasi ulang untuk masuk ke modul':'Masuk — Joy Karya Mandiri';
+  $('#batal').hidden=!t;
 }
-$('#masuk').onclick=async()=>{
+
+$('#formLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('#masuk');
+  btn.disabled=true;
+  $('#loginMsg').textContent='Memeriksa akun Supabase...';
+  try{
+    const email=$('#emailLogin').value.trim();
+    const password=$('#passwordLogin').value;
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    supabaseSession=data.session;
+    setDaruratAktif(false);
+    updateInfoAkun();
+    $('#passwordLogin').value='';
+    $('#loginMsg').textContent='';
+    $('#kunci').hidden=true;
+    if(tujuan){buka(tujuan,true);tujuan=null}
+  }catch(err){
+    $('#loginMsg').textContent='Login gagal: '+(err.message||'periksa email & password');
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+$('#masukDarurat').onclick=async()=>{
   if(Date.now()<tahan)return alert('Terlalu banyak salah. Tunggu 30 detik.');
   const pinVal=$('#pin').value.trim();
-  if(await acak(pinVal)!=get('mv_pin',DASAR)){if(++salah>=5){tahan=Date.now()+30000;salah=0}return alert('PIN salah')}
-  const cek=await cekLisensiBackend(pinVal,false).catch(()=>({ok:false,msg:'Gagal terhubung ke server lisensi.'}));
-  if(!cek.ok)return alert(cek.msg);
-  simpanSesi(cek.token);
-  salah=0;$('#kunci').hidden=true;
-  if(tujuan)buka(tujuan,true);
-};
-$('#batal').onclick=()=>$('#kunci').hidden=true;
-$('#lupa').onclick=()=>{if(confirm('Reset PIN ke PIN dasar owner?')){localStorage.removeItem('mv_pin');hapusSesi();alert('PIN sudah direset.')}};
-$('#kunciManual').onclick=async()=>{
-  const ep=window.JKM_LICENSE_ENDPOINT;
-  const token=sessionStorage.getItem('mv_session_token')||'';
-  if(ep&&token){
-    await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'logout',deviceId:deviceId(),token})}).catch(()=>{});
+  const tersimpan=get('mv_pin_darurat_hash',null);
+  const cocok=tersimpan?(await hashPinLokal(pinVal)===tersimpan):(pinVal===PIN_DARURAT_DEFAULT);
+  if(!cocok){
+    if(++salah>=5){tahan=Date.now()+30000;salah=0}
+    return alert('PIN darurat salah');
   }
-  hapusSesi();minta(null);
+  salah=0;
+  setDaruratAktif(true);
+  updateInfoAkun();
+  $('#kunci').hidden=true;
+  if(tujuan){buka(tujuan,true);tujuan=null}
 };
+
+$('#batal').onclick=()=>{tujuan=null;$('#kunci').hidden=true};
+
+async function keluarAkun(){
+  setDaruratAktif(false);
+  await sb.auth.signOut().catch(()=>{});
+  supabaseSession=null;
+  updateInfoAkun();
+  buka('das',false);
+  minta(null);
+}
+$('#logoutBtn').onclick=keluarAkun;
+$('#kunciManual').onclick=keluarAkun;
+
 $('#gantiPin').onclick=async()=>{
-  const a=$('#p1').value;
-  if(!/^\d{6,}$/.test(a)||a!=$('#p2').value)return alert('PIN minimal 6 angka dan harus sama');
-  simpanLS('mv_pin',await acak(a));$('#p1').value=$('#p2').value='';alert('PIN diganti');
+  const a=$('#p1').value.trim();
+  if(!/^\d{6,}$/.test(a)||a!==$('#p2').value.trim())return alert('PIN darurat minimal 6 angka dan harus sama');
+  simpanLS('mv_pin_darurat_hash',await hashPinLokal(a));
+  $('#p1').value=$('#p2').value='';
+  alert('PIN darurat lokal disimpan');
 };
+
+sb.auth.onAuthStateChange((_event,session)=>{
+  supabaseSession=session;
+  updateInfoAkun();
+  if(session)$('#kunci').hidden=true;
+});
 
 function sinkronNav(t){
   activeTab=t;
@@ -800,8 +850,9 @@ setInterval(()=>{
 $('#reset').onclick=async()=>{
   if(busy||$('#ketik').value.trim()!='reset')return alert('Ketik: reset');
   await op('readwrite',s=>s.clear());
-  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
-  hapusSesi();
+  ['mv_pin','mv_pin_darurat_hash','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
+  setDaruratAktif(false);
+  await sb.auth.signOut().catch(()=>{});
   simpanLS('mv_keys',[]);location.reload();
 };
 
@@ -863,15 +914,15 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').cat
   await draw().catch(e=>say('Penyimpanan tidak tersedia: '+e.message));
   await syncRequestLock();
 
+  const {data}=await sb.auth.getSession().catch(()=>({data:{session:null}}));
+  supabaseSession=data?.session||null;
+  updateInfoAkun();
+
   const hashTab=(location.hash||'').replace('#','');
   const awalTab=MODUL_URUT.includes(hashTab)?hashTab:(MODUL_URUT.includes(get('mv_tab','das'))?get('mv_tab','das'):'das');
   if(!sesiAktif()){
     buka('das',false);
     minta(null);
-  }else if(window.JKM_LICENSE_ENDPOINT){
-    const cek=await cekLisensiBackend('',true).catch(()=>({ok:false,msg:'Gagal memverifikasi sesi lisensi.'}));
-    if(!cek.ok){hapusSesi();buka('das',false);minta(null)}
-    else buka(awalTab,false);
   }else{
     buka(awalTab,false);
   }
