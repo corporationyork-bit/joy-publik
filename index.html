@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0}
 body{font:15px/1.5 system-ui,sans-serif;background:#f5f8ff;color:#172033;max-width:600px;margin:auto;padding:14px}
 .card{background:#fff;border:1px solid #dbe4f3;border-radius:16px;padding:14px;margin-top:12px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
-input,button,select{font:inherit;font-size:15px;border-radius:10px;padding:10px;border:1px solid #c5d2ea;width:100%}
+input,button{font:inherit;font-size:15px;border-radius:10px;padding:10px;border:1px solid #c5d2ea;width:100%}
 button{background:#2563eb;color:#fff;border:0;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -37,6 +37,7 @@ nav.modul button{flex:0 0 calc(20% - 3.2px);min-width:86px;scroll-snap-align:sta
   70%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(22,163,74,0)}
   100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,0)}
 }
+select{font:inherit;font-size:15px;padding:10px;border-radius:10px;width:100%}
 .sw{display:flex;justify-content:space-between;align-items:center}.sw input{display:none}
 .sw i{width:48px;height:28px;border-radius:20px;background:#c5d2ea;position:relative;flex:none}
 .sw i:after{content:"";position:absolute;width:22px;height:22px;top:3px;left:3px;border-radius:50%;background:#fff}
@@ -126,7 +127,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
       <p class="s" id="jadwalInfo"></p>
       <div class="row">
         <button class="g" id="cekNow">Proses slot jatuh tempo</button>
-        <button class="w" id="bersihNow">Bersihkan &gt;1 hari</button>
+        <button class="w" id="bersihNow">Bersihkan &gt;24 jam</button>
       </div>
     </div>
   </section>
@@ -141,23 +142,6 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m" id="mKop"><label class="sw"><b>Edit kop aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="kopNama" placeholder="Nama di kop"><input id="kopTag" placeholder="Semboyan di kop"><p class="s">Matikan tombol untuk menyimpan. Logo diubah di modul Logo aplikasi.</p></div></div>
     <div class="card m" id="mNama"><label class="sw"><b>Nama mesin</b><input type="checkbox"><i></i></label><div class="isi"><input id="inNama"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m" id="mLogo"><label class="sw"><b>Logo aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="inLogo" type="file" accept="image/*"><img id="pratinjau" width="96"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
-    
-    <!-- ========== RETENSI ASSET ========== -->
-    <div class="card m">
-      <label class="sw"><b>Retensi Asset Video</b><input type="checkbox"><i></i></label>
-      <div class="isi">
-        <p class="s">Berapa lama video yang sudah terupload disimpan sebelum otomatis dihapus.</p>
-        <select id="retentionSelect">
-          <option value="1">1 hari</option>
-          <option value="7">7 hari</option>
-          <option value="30">30 hari</option>
-          <option value="off">Off (tidak pernah dihapus)</option>
-        </select>
-        <p class="s" id="retentionInfo" style="margin-top:6px"></p>
-      </div>
-    </div>
-    <!-- ========== END RETENSI ========== -->
-
     <div class="card m"><label class="sw"><b>Optimalisasi &amp; keamanan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="opt"></p><button id="optNow">Jalankan sekarang</button></div></div>
     <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
     <div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN darurat mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
@@ -185,13 +169,14 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
 
     <p class="s" id="loginMsg"></p>
 
-    **Summary:**
-Pemulihan darurat lokal
+    <details id="panelDarurat">
+      <summary class="s" style="cursor:pointer">Pemulihan darurat lokal</summary>
       <div style="display:grid;gap:8px;margin-top:8px">
         <input id="pin" type="password" inputmode="numeric" placeholder="PIN darurat">
         <button class="w" type="button" id="masukDarurat">Buka Darurat</button>
         <button class="w" type="button" id="lupaPin">Lupa PIN</button>
       </div>
+    </details>
 
     <button class="w" type="button" id="batal" hidden>Batal</button>
   </div>
@@ -209,49 +194,15 @@ const MODUL_URUT=['das','cht','med','ase','per'];
 const JADWAL_SLOT=['10:00','14:00','17:00','19:00','21:00'];
 const JAM_MULAI_AUTO='05:00';
 const HARI_MS=24*60*60*1000;
-const RETENTION_KEY = 'mv_retention';
-
 let AC,busy=false,batchRunning=false,activeTab='das',scrollSyncTimer=null,supabaseSession=null,recoveryMode=false;
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}};
 let keys=get('mv_keys',null);
 if(!keys){const k=get('mv_key','')||(get('jkm_v1',{}).keys||[]).find(k=>/^(AIza|AQ\.)/.test(k));keys=k?[{jenis:'Gemini',nama:'',key:k}]:[]}
 const tglLokal=()=>new Date().toLocaleDateString('en-CA');
 const simpanLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Penyimpanan HP penuh')}};
-const say=(t,p)=>{\( ('#status').textContent=t;if(p!=null) \)('#bar').value=p};
+const say=(t,p)=>{$('#status').textContent=t;if(p!=null)$('#bar').value=p};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const normTeks=(s='')=>s.toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
-
-/* ---------- RETENSI ASSET ---------- */
-function getRetentionDays() {
-  const val = get(RETENTION_KEY, '1');
-  if (val === 'off') return null;
-  return Number(val) || 1;
-}
-
-function updateRetentionUI() {
-  const days = getRetentionDays();
-  const select = $('#retentionSelect');
-  const info = $('#retentionInfo');
-  const btn = $('#bersihNow');
-
-  if (select) select.value = days === null ? 'off' : String(days);
-
-  if (info) {
-    if (days === null) {
-      info.textContent = 'Mode Off: video terupload tidak akan pernah dihapus otomatis.';
-    } else {
-      info.textContent = `Video terupload akan dihapus otomatis setelah ${days} hari.`;
-    }
-  }
-
-  if (btn) {
-    if (days === null) {
-      btn.textContent = 'Bersihkan Manual (Off)';
-    } else {
-      btn.textContent = `Bersihkan >${days} hari`;
-    }
-  }
-}
 
 /* ---------- rotasi API key aman + reset harian ---------- */
 function pulihkanKeyHarian(){
@@ -273,7 +224,7 @@ function keyGeminiBisa(){
 const kunciGemini=()=>(keyGeminiBisa()[0]||{}).key||'';
 
 function updateIndikator247(){
-  const dot=\( ('#dot24'),lbl= \)('#lbl24'),info=$('#info24');
+  const dot=$('#dot24'),lbl=$('#lbl24'),info=$('#info24');
   const siap=keyGeminiBisa().length>0;
   dot.classList.remove('on','busy');
   if(busy){dot.classList.add('busy');lbl.textContent='Mesin 24/7: Sedang memproses'}
@@ -285,7 +236,7 @@ function updateIndikator247(){
 document.addEventListener('visibilitychange',updateIndikator247);
 
 $('#webhook').value=get('mv_webhook','');
-\( ('#webhook').onchange=()=>simpanLS('mv_webhook', \)('#webhook').value.trim());
+$('#webhook').onchange=()=>simpanLS('mv_webhook',$('#webhook').value.trim());
 
 function sudahPernahAda(judul,riwayat,daftarDB){
   const target=normTeks(judul);
@@ -448,7 +399,7 @@ function frame(g,sc,i,t,mulut){
   kotak(g,30,1045,660,180,24,'#fff');
   tulis(g,w.slice(at-at%n,at-at%n+n).join(' '),1110,36,'#1e3a8a',610);
   g.globalAlpha=1;
-  tulis(g,`\( {i+1}/ \){sc.total}  •  JOY KARYA MANDIRI`,1255,22,'#52607a');
+  tulis(g,`${i+1}/${sc.total}  •  JOY KARYA MANDIRI`,1255,22,'#52607a');
 }
 
 /* ---------- musik ---------- */
@@ -462,44 +413,21 @@ function musik(ctx,lama){
   }
 }
 
-/* ---------- penyimpanan & retensi ---------- */
+/* ---------- penyimpanan & retensi 24 jam ---------- */
 const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('mesinvideo',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function op(mode,fn){const d=await db();return new Promise((ok,no)=>{const tx=d.transaction('v',mode),r=fn(tx.objectStore('v'));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)})}
 
-async function bersihkanKadaluarsa(showAlert = false) {
-  const days = getRetentionDays();
-
-  if (days === null) {
-    if (showAlert) alert('Retensi sedang Off.\nVideo tidak akan dihapus otomatis.');
-    return 0;
-  }
-
-  const maxAgeMs = days * 24 * 60 * 60 * 1000;
-  const all = await op('readonly', s => s.getAll());
-  const now = Date.now();
-  let hapus = 0;
-
-  for (const v of all) {
-    if (v.status === 'terupload' && v.uploadedAt && (now - v.uploadedAt) >= maxAgeMs) {
-      await op('readwrite', s => s.delete(v.id));
-      hapus++;
+async function bersihkanKadaluarsa(){
+  const all=await op('readonly',s=>s.getAll());
+  const now=Date.now();
+  let hapus=0;
+  for(const v of all){
+    if(v.status==='terupload'&&v.uploadedAt&&(now-v.uploadedAt)>=HARI_MS){
+      await op('readwrite',s=>s.delete(v.id));hapus++;
     }
   }
-
-  if (hapus) {
-    draw();
-    renderJadwalInfo();
-  }
-
-  if (showAlert) {
-    if (hapus > 0) {
-      alert(`Berhasil membersihkan ${hapus} video yang lebih dari ${days} hari.`);
-    } else {
-      alert(`Tidak ada video yang perlu dibersihkan (>${days} hari).`);
-    }
-  }
-
-  return hapus;
+  if(hapus)draw();
+  renderJadwalInfo();
 }
 
 async function kirimWebhook(v){
@@ -515,9 +443,7 @@ async function kirimWebhook(v){
 async function tandaiTerupload(v,slotLabel='manual'){
   v.status='terupload';v.uploadedAt=Date.now();
   await op('readwrite',s=>s.put(v));
-  const days = getRetentionDays();
-  const teks = days === null ? 'tidak akan dihapus otomatis.' : `Akan terhapus otomatis dalam ${days} hari.`;
-  say(`Terupload (${slotLabel}). ${teks}`);
+  say(`Terupload (${slotLabel}). Akan terhapus otomatis dalam 24 jam.`);
   draw();renderJadwalInfo();
 }
 
@@ -527,7 +453,7 @@ async function renderJadwalInfo(){
   const all=await op('readonly',s=>s.getAll());
   const baris=JADWAL_SLOT.map(slot=>{
     const v=all.find(x=>x.tanggalJadwal===today&&x.jadwalSlot===slot);
-    return v?`${slot} — \( {v.status||'antre'} ( \){v.judul})`:`${slot} — kosong`;
+    return v?`${slot} — ${v.status||'antre'} (${v.judul})`:`${slot} — kosong`;
   });
   box.textContent='Jadwal hari ini:\n'+baris.join('\n');
 }
@@ -539,7 +465,7 @@ async function syncRequestLock(){
   const slotHari=all.filter(v=>v.tanggalJadwal===today).length;
   const override=get('mv_req_override','')===today;
   const terkunci=!batchRunning&&!override&&(jam>=JAM_MULAI_AUTO)&&slotHari<5;
-  \( ('#topik').disabled= \)('#jml').disabled=$('#go').disabled=terkunci||busy;
+  $('#topik').disabled=$('#jml').disabled=$('#go').disabled=terkunci||busy;
   if($('#ruleInfo')){
     $('#ruleInfo').textContent=`Tanggal: ${today} • Slot psikologi hari ini: ${slotHari}/5 • Status request: ${terkunci?'TERKUNCI (menunggu 5 video psikologi selesai)':'TERBUKA'}`;
   }
@@ -551,27 +477,9 @@ async function draw(){
   const cnt=$('#cntAse');
   if(cnt){cnt.textContent=all.length;cnt.hidden=!all.length}
   box.innerHTML=all.length?'':'<p class="s">Belum ada video.</p>';
-  
-  const days = getRetentionDays();
-  const maxAgeMs = days === null ? null : days * 24 * 60 * 60 * 1000;
-
   for(const v of all){
     const d=document.createElement('div');d.className='card';
-    
-    let sisa = '-';
-    if (v.status === 'terupload' && v.uploadedAt) {
-      if (days === null) {
-        sisa = 'Off (tidak dihapus)';
-      } else {
-        const sisaMs = maxAgeMs - (Date.now() - v.uploadedAt);
-        if (sisaMs <= 0) sisa = 'siap dihapus';
-        else {
-          const jam = Math.ceil(sisaMs / 3600000);
-          sisa = jam > 24 ? Math.ceil(jam / 24) + ' hari lagi' : jam + ' jam lagi';
-        }
-      }
-    }
-
+    const sisa=v.status==='terupload'&&v.uploadedAt?Math.max(0,Math.ceil((HARI_MS-(Date.now()-v.uploadedAt))/3600000))+' jam lagi':'-';
     d.innerHTML='<span class="badge"></span><video controls playsinline></video><b></b><p class="s"></p><div class="row"><button>Unduh video</button><button>Unduh thumbnail</button><button class="g">Share / Upload</button></div><div class="row"><button class="w">Salin judul & deskripsi</button><button class="r">Hapus</button></div>';
     d.querySelector('.badge').textContent=`Status: ${v.status||'tersimpan'} • Slot: ${v.jadwalSlot||'-'} • Hapus otomatis: ${sisa}`;
     const vid=d.querySelector('video');vid.src=URL.createObjectURL(v.blob);vid.poster=v.thumb;
@@ -586,7 +494,7 @@ async function draw(){
       if(navigator.canShare&&navigator.canShare({files:[file]})){
         try{await navigator.share({title:v.judul,text:v.deskripsi,files:[file]});return tandaiTerupload(v,'share')}catch(_){}
       }
-      if(confirm('Tandai video ini sudah diunggah?'))tandaiTerupload(v,'manual');
+      if(confirm('Tandai video ini sudah diunggah? (Akan terhapus otomatis 24 jam)'))tandaiTerupload(v,'manual');
     };
     b[3].onclick=()=>navigator.clipboard.writeText(v.judul+'\n\n'+v.deskripsi).then(()=>b[3].textContent='Tersalin');
     b[4].onclick=async()=>{if(confirm('Hapus video ini?')){await op('readwrite',s=>s.delete(v.id));draw();renderJadwalInfo();syncRequestLock()}};
@@ -611,7 +519,7 @@ async function buat(opts={}){
     const riwayat=get('mv_riwayat_topik',[]);
     const lama=[...new Set([...dbList.map(v=>v.judul),...riwayat.map(x=>x.judul)])].slice(-60).join(' | ');
     const jml=+(opts.jml||$('#jml').value);
-    const kunciDraf=`\( {isAuto?'auto':'req'}| \){topik.toLowerCase()}|\( {jml}| \){lama.slice(-80)}`;
+    const kunciDraf=`${isAuto?'auto':'req'}|${topik.toLowerCase()}|${jml}|${lama.slice(-80)}`;
 
     let simpan=get('mv_draf',null);
     if(simpan?.kunci!==kunciDraf){
@@ -729,13 +637,13 @@ async function cekJadwalUpload(paksa=false){
     if(!target)continue;
     const ok=await kirimWebhook(target).catch(()=>false);
     if(ok){await tandaiTerupload(target,'jadwal '+slot)}
-    else{say(`Jadwal \( {slot} tiba: buka Asset untuk Share/Upload " \){target.judul}".`)}
+    else{say(`Jadwal ${slot} tiba: buka Asset untuk Share/Upload "${target.judul}".`)}
   }
 }
 
 $('#go').onclick=()=>{if(!busy)buat({auto:false})};
 $('#cekNow').onclick=()=>cekJadwalUpload(true);
-$('#bersihNow').onclick=()=>bersihkanKadaluarsa(true);
+$('#bersihNow').onclick=()=>bersihkanKadaluarsa();
 $('#overrideReq').onclick=()=>{simpanLS('mv_req_override',tglLokal());syncRequestLock();alert('Request hari ini dibuka.')};
 onbeforeunload=()=>busy||undefined;
 
@@ -837,7 +745,7 @@ $('#formPasswordBaru').addEventListener('submit',async e=>{
     const {data,error}=await sb.auth.updateUser({password:pA});
     if(error)throw error;
     supabaseSession=data.session||supabaseSession;
-    \( ('#passwordBaru1').value= \)('#passwordBaru2').value='';
+    $('#passwordBaru1').value=$('#passwordBaru2').value='';
     setModeRecovery(false);
     updateInfoAkun();
     $('#loginMsg').textContent='Password berhasil diperbarui.';
@@ -879,7 +787,7 @@ $('#lupaPin').onclick=()=>{
   }
 };
 
-\( ('#batal').onclick=()=>{tujuan=null; \)('#kunci').hidden=true};
+$('#batal').onclick=()=>{tujuan=null;$('#kunci').hidden=true};
 
 async function keluarAkun(){
   setDaruratAktif(false);
@@ -895,9 +803,9 @@ $('#kunciManual').onclick=keluarAkun;
 
 $('#gantiPin').onclick=async()=>{
   const a=$('#p1').value.trim();
-  if(!/^\d{6,}\( /.test(a)||a!== \)('#p2').value.trim())return alert('PIN darurat minimal 6 angka dan harus sama');
+  if(!/^\d{6,}$/.test(a)||a!==$('#p2').value.trim())return alert('PIN darurat minimal 6 angka dan harus sama');
   simpanLS('mv_pin',await acak(a));
-  \( ('#p1').value= \)('#p2').value='';
+  $('#p1').value=$('#p2').value='';
   alert('PIN darurat lokal disimpan');
 };
 
@@ -916,7 +824,7 @@ function sinkronNav(t){
   simpanLS('mv_tab',t);
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
   document.querySelectorAll('#navModul button').forEach(b=>b.className=b.dataset.t==t?'':'w');
-  const btn=\( (`#navModul button[data-t=" \){t}"]`);
+  const btn=$(`#navModul button[data-t="${t}"]`);
   if(btn)btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   if(t==='ase')draw();
   if(t==='med')renderJadwalInfo();
@@ -967,7 +875,7 @@ function daftar(){
   const box=$('#keys');box.innerHTML='';
   keys.forEach((k,i)=>{
     const d=document.createElement('div');d.innerHTML='<p class="s"></p><div class="row"><button class="w">Periksa</button><button class="r">Hapus</button></div>';
-    d.querySelector('p').textContent=`${k.jenis} \( {k.nama} •••• \){k.key.slice(-4)} : ${k.status||'belum diperiksa'}`;
+    d.querySelector('p').textContent=`${k.jenis} ${k.nama} ••••${k.key.slice(-4)} : ${k.status||'belum diperiksa'}`;
     const[a,b]=d.querySelectorAll('button');
     a.onclick=async()=>{a.disabled=true;delete k.habisHari;await periksa(k);simpanLS('mv_keys',keys);daftar();updateIndikator247()};
     b.onclick=()=>{if(confirm('Hapus key ini?')){keys.splice(i,1);simpanLS('mv_keys',keys);daftar();updateIndikator247()}};
@@ -976,22 +884,22 @@ function daftar(){
 }
 $('#tambah').onclick=async()=>{
   const key=$('#key').value.trim();if(!key)return;
-  const k={jenis:\( ('#jenis').value,nama: \)('#label').value.trim(),key};
-  keys.unshift(k);\( ('#key').value= \)('#label').value='';await periksa(k);simpanLS('mv_keys',keys);daftar();updateIndikator247();
+  const k={jenis:$('#jenis').value,nama:$('#label').value.trim(),key};
+  keys.unshift(k);$('#key').value=$('#label').value='';await periksa(k);simpanLS('mv_keys',keys);daftar();updateIndikator247();
 };
 
 /* ---------- nama & logo ---------- */
 let logoBaru;
 const kopAwal={nama:'JOY KARYA MANDIRI',tag:'“Ubah uang menjadi sebuah aset dan Membangun ekosistem digital yang membuat uang bekerja untuk Anda”'};
-function isiKop(){const k=get('mv_kop',kopAwal);\( ('.kop h1').textContent=k.nama; \)('.kop p').textContent=k.tag;return k}
+function isiKop(){const k=get('mv_kop',kopAwal);$('.kop h1').textContent=k.nama;$('.kop p').textContent=k.tag;return k}
 $('#mKop input').onchange=e=>{
-  if(e.target.checked){const k=isiKop();\( ('#kopNama').value=k.nama; \)('#kopTag').value=k.tag}
-  else{simpanLS('mv_kop',{nama:\( ('#kopNama').value.trim()||kopAwal.nama,tag: \)('#kopTag').value.trim()});isiKop()}
+  if(e.target.checked){const k=isiKop();$('#kopNama').value=k.nama;$('#kopTag').value=k.tag}
+  else{simpanLS('mv_kop',{nama:$('#kopNama').value.trim()||kopAwal.nama,tag:$('#kopTag').value.trim()});isiKop()}
 };
 function identitas(){
   const n=get('mv_nama','Mesin Video Otomatis'),l=get('mv_logo','');
   $('#nama').textContent=document.title=n;
-  if(l)\( ('#logo').src=l; \)('#pratinjau').src=\( ('#logo').src; \)('#pratinjau').hidden=false;
+  if(l)$('#logo').src=l;$('#pratinjau').src=$('#logo').src;$('#pratinjau').hidden=false;
 }
 $('#mNama input').onchange=e=>{
   if(e.target.checked)$('#inNama').value=get('mv_nama','Mesin Video Otomatis');
@@ -1002,7 +910,7 @@ $('#inLogo').onchange=async e=>{
   const im=await createImageBitmap(f),c=document.createElement('canvas');c.width=c.height=192;
   const m=Math.min(im.width,im.height);
   c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,192,192);
-  logoBaru=c.toDataURL();\( ('#pratinjau').src=logoBaru; \)('#pratinjau').hidden=false;
+  logoBaru=c.toDataURL();$('#pratinjau').src=logoBaru;$('#pratinjau').hidden=false;
 };
 $('#mLogo input[type=checkbox]').onchange=e=>{if(!e.target.checked&&logoBaru){simpanLS('mv_logo',logoBaru);logoBaru=null;identitas()}};
 
@@ -1016,12 +924,7 @@ async function optimal(paksa){
 }
 async function infoOpt(){
   const e=await navigator.storage?.estimate?.(),aman=await navigator.storage?.persisted?.(),t=get('mv_opt',0);
-  const days = getRetentionDays();
-  const retensiText = days === null 
-    ? 'Video terupload tidak dihapus otomatis (Off).' 
-    : `Video terupload terhapus otomatis setelah ${days} hari.`;
-    
-  $('#opt').textContent=`Terakhir: ${t?new Date(t).toLocaleString('id-ID'):'belum'}\nPenyimpanan terpakai: ${e?(e.usage/1048576).toFixed(1)+' MB':'-'}\nAsset dilindungi: \( {aman?'ya':'belum diizinkan browser'}\n \){retensiText}`;
+  $('#opt').textContent=`Terakhir: ${t?new Date(t).toLocaleString('id-ID'):'belum'}\nPenyimpanan terpakai: ${e?(e.usage/1048576).toFixed(1)+' MB':'-'}\nAsset dilindungi: ${aman?'ya':'belum diizinkan browser'}\nVideo terupload terhapus otomatis setelah 24 jam.`;
 }
 $('#optNow').onclick=()=>optimal(true);
 setInterval(()=>{
@@ -1036,7 +939,7 @@ setInterval(()=>{
 $('#reset').onclick=async()=>{
   if(busy||$('#ketik').value.trim()!='reset')return alert('Ketik: reset');
   await op('readwrite',s=>s.clear());
-  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_tab',RETENTION_KEY].forEach(k=>localStorage.removeItem(k));
+  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
   setDaruratAktif(false);
   await sb.auth.signOut().catch(()=>{});
   simpanLS('mv_keys',[]);location.reload();
@@ -1053,7 +956,7 @@ function tampil(tunggu){
 }
 const bacaFile=(f,url)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;url?r.readAsDataURL(f):r.readAsText(f)});
 $('#kirim').onclick=async()=>{
-  const f=\( ('#berkas').files[0],teksnya= \)('#msg').value.trim();
+  const f=$('#berkas').files[0],teksnya=$('#msg').value.trim();
   if(!teksnya&&!f)return;
   if(f&&f.size>4e6)return alert('File maksimal 4 MB');
   $('#kirim').disabled=true;
@@ -1071,7 +974,7 @@ $('#kirim').onclick=async()=>{
       if(!t)throw Error('Jawaban kosong');return t;
     });
     chat.push({t:await gilir(pilihan)});
-    \( ('#msg').value= \)('#berkas').value='';
+    $('#msg').value=$('#berkas').value='';
   }catch(e){chat.push({t:'Gagal: '+e.message})}
   chat=chat.slice(-40);simpanLS('mv_chat',chat);tampil();$('#kirim').disabled=false;
 };
@@ -1096,19 +999,6 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').cat
 
 (async function init(){
   tampil();isiKop();identitas();daftar();optimal();updateIndikator247();
-  updateRetentionUI();
-
-  // Event listener retensi
-  const retSelect = $('#retentionSelect');
-  if (retSelect) {
-    retSelect.onchange = () => {
-      simpanLS(RETENTION_KEY, retSelect.value);
-      updateRetentionUI();
-      infoOpt();
-      draw(); // refresh badge sisa waktu
-    };
-  }
-
   bersihkanKadaluarsa().catch(()=>{});
   await draw().catch(e=>say('Penyimpanan tidak tersedia: '+e.message));
   await syncRequestLock();
