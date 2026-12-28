@@ -38,6 +38,9 @@ nav.modul button{flex:0 0 calc(20% - 3.2px);min-width:86px;scroll-snap-align:sta
   100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,0)}
 }
 select{font:inherit;font-size:15px;padding:10px;border-radius:10px;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;background:#dbe4f3;height:6px;border-radius:3px;border:0;padding:0;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#2563eb;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#2563eb;cursor:pointer;border:0}
 .sw{display:flex;justify-content:space-between;align-items:center}.sw input{display:none}
 .sw i{width:48px;height:28px;border-radius:20px;background:#c5d2ea;position:relative;flex:none}
 .sw i:after{content:"";position:absolute;width:22px;height:22px;top:3px;left:3px;border-radius:50%;background:#fff}
@@ -143,6 +146,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m" id="mNama"><label class="sw"><b>Nama mesin</b><input type="checkbox"><i></i></label><div class="isi"><input id="inNama"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m" id="mLogo"><label class="sw"><b>Logo aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="inLogo" type="file" accept="image/*"><img id="pratinjau" width="96"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m"><label class="sw"><b>Optimalisasi &amp; keamanan</b><input type="checkbox"><i></i></label><div class="isi"><label class="s" for="retensi">Penyimpanan video (hapus otomatis)</label><select id="retensi"><option value="1">1 hari</option><option value="7">7 hari</option><option value="30">30 hari</option><option value="0">Off — hapus manual</option></select><p class="s" id="opt"></p><button id="optNow">Jalankan sekarang</button></div></div>
+    <div class="card m"><label class="sw"><b>Musik latar belakang</b><input type="checkbox"><i></i></label><div class="isi"><label class="s" for="musikMode">Mode</label><select id="musikMode"><option value="default">Default (yang sekarang)</option><option value="tenang">Tenang</option><option value="semangat">Semangat</option><option value="sendiri">Musik sendiri</option><option value="off">Off — tanpa musik</option></select><label class="s" for="musikVol">Volume: <span id="musikVolLabel">70</span>%</label><input id="musikVol" type="range" min="1" max="100" value="70"><div id="musikSendiriBox" hidden><input id="musikFile" type="file" accept="audio/*"><p class="s" id="musikFileInfo">Belum ada file.</p><button class="w" id="musikHapus">Hapus file</button></div><button class="w" id="musikPreview">Dengar contoh</button><p class="s">Musik diputar saat video dibuat. File sendiri disimpan di perangkat (maks 10 MB).</p></div></div>
     <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
     <div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN darurat mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
   </section>
@@ -195,6 +199,8 @@ const JADWAL_SLOT=['10:00','14:00','17:00','19:00','21:00'];
 const JAM_MULAI_AUTO='05:00';
 const HARI_MS=24*60*60*1000;
 const getRetensi=()=>{const n=Number(get('mv_retensi',1));return Number.isFinite(n)?n:1};
+const getMusikMode=()=>get('mv_musik_mode','default');
+const getMusikVol=()=>{const n=Number(get('mv_musik_vol',70));return (n>=1&&n<=100)?n:70};
 let AC,busy=false,batchRunning=false,activeTab='das',scrollSyncTimer=null,supabaseSession=null,recoveryMode=false;
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}};
 let keys=get('mv_keys',null);
@@ -404,14 +410,46 @@ function frame(g,sc,i,t,mulut){
   tulis(g,`${i+1}/${sc.total}  •  JOY KARYA MANDIRI`,1255,22,'#52607a');
 }
 
-/* ---------- musik ---------- */
-function musik(ctx,lama){
-  const C=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]];
-  for(let n=0;n*.38<lama;n++){
-    const o=ctx.createOscillator(),v=ctx.createGain(),t=n*.38;
-    o.type='triangle';o.frequency.value=C[(n>>3)%4][n%3]*(n%8?2:1);
-    v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.07,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+.9);
-    o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+1);
+/* ---------- musik latar belakang ---------- */
+async function musik(ctx,lama,mode,vol){
+  if(mode==='off')return;
+  const volNorm=(vol/100)*0.1;
+  
+  if(mode==='sendiri'){
+    try{
+      const blob=await op('readonly',s=>s.get('_musik_sendiri'));
+      if(!blob)throw Error('File musik sendiri belum diupload');
+      const buf=await ctx.decodeAudioData(await blob.arrayBuffer());
+      let mulai=0;
+      while(mulai<lama){
+        const src=ctx.createBufferSource();
+        src.buffer=buf;
+        const g=ctx.createGain();
+        g.gain.value=volNorm;
+        src.connect(g);g.connect(ctx.destination);
+        src.start(mulai);
+        mulai+=buf.duration;
+      }
+      return;
+    }catch(e){
+      mode='default';
+    }
+  }
+  
+  const presets={
+    default:[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],
+    tenang:[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],
+    semangat:[[392,494,587],[330,392,494],[262,330,392],[294,370,440]]
+  };
+  const C=presets[mode]||presets.default;
+  const tempo=mode==='tenang'?0.5:(mode==='semangat'?0.25:0.38);
+  const amp=mode==='semangat'?1.3:1;
+  
+  for(let n=0;n*tempo<lama;n++){
+    const o=ctx.createOscillator(),v=ctx.createGain(),t=n*tempo;
+    o.type='triangle';o.frequency.value=C[(n>>3)%4][n%3]*(n%8?2:1)*amp;
+    v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(volNorm,t+.05);v.gain.exponentialRampToValueAtTime(.0001,t+tempo*2.5);
+    o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+tempo*2.5);
   }
 }
 
@@ -570,7 +608,7 @@ async function buat(opts={}){
     const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/+esm');
     const FPS=30,F=A.map(a=>Math.ceil(a.dur*FPS)),total=F.reduce((x,y)=>x+y,0)/FPS;
     const off=new OfflineAudioContext(1,Math.ceil(total*48000),48000);
-    musik(off,total);
+    await musik(off,total,getMusikMode(),getMusikVol());
     let mulai=0;
     A.forEach((a,i)=>{const v=off.createBufferSource();v.buffer=a.audio;v.connect(off.destination);v.start(mulai);mulai+=F[i]/FPS});
     const mix=await off.startRendering();
@@ -920,6 +958,52 @@ $('#inLogo').onchange=async e=>{
 };
 $('#mLogo input[type=checkbox]').onchange=e=>{if(!e.target.checked&&logoBaru){simpanLS('mv_logo',logoBaru);logoBaru=null;identitas()}};
 
+/* ---------- musik UI ---------- */
+$('#musikMode').value=getMusikMode();
+$('#musikVol').value=getMusikVol();
+$('#musikVolLabel').textContent=getMusikVol();
+$('#musikSendiriBox').hidden=(getMusikMode()!=='sendiri');
+
+$('#musikMode').onchange=e=>{
+  simpanLS('mv_musik_mode',e.target.value);
+  $('#musikSendiriBox').hidden=(e.target.value!=='sendiri');
+};
+
+$('#musikVol').oninput=e=>{
+  $('#musikVolLabel').textContent=e.target.value;
+  simpanLS('mv_musik_vol',Number(e.target.value));
+};
+
+$('#musikFile').onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  if(f.size>10*1024*1024)return alert('File maksimal 10 MB');
+  if(!/^audio\//.test(f.type))return alert('Hanya file audio yang diizinkan');
+  await op('readwrite',s=>s.put({id:'_musik_sendiri',blob:f}));
+  $('#musikFileInfo').textContent=`${f.name} (${(f.size/1024/1024).toFixed(2)} MB)`;
+};
+
+$('#musikHapus').onclick=async()=>{
+  await op('readwrite',s=>s.delete('_musik_sendiri'));
+  $('#musikFileInfo').textContent='Belum ada file.';
+  $('#musikFile').value='';
+};
+
+$('#musikPreview').onclick=async()=>{
+  const mode=$('#musikMode').value;
+  const vol=Number($('#musikVol').value);
+  if(mode==='off')return alert('Mode Off: tidak ada musik');
+  const AC2=new AudioContext();
+  await AC2.resume();
+  await musik(AC2,5,mode,vol);
+  setTimeout(()=>AC2.close(),6000);
+};
+
+(async()=>{
+  const blob=await op('readonly',s=>s.get('_musik_sendiri')).catch(()=>null);
+  if(blob)$('#musikFileInfo').textContent=`${blob.name||'musik.mp3'} (${(blob.size/1024/1024).toFixed(2)} MB)`;
+})();
+
 /* ---------- optimalisasi & timer ---------- */
 async function optimal(paksa){
   if(busy||(!paksa&&Date.now()-get('mv_opt',0)<36e5))return infoOpt();
@@ -946,7 +1030,7 @@ setInterval(()=>{
 $('#reset').onclick=async()=>{
   if(busy||$('#ketik').value.trim()!='reset')return alert('Ketik: reset');
   await op('readwrite',s=>s.clear());
-  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_retensi','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
+  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_retensi','mv_musik_mode','mv_musik_vol','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
   setDaruratAktif(false);
   await sb.auth.signOut().catch(()=>{});
   simpanLS('mv_keys',[]);location.reload();
