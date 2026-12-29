@@ -79,7 +79,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
 <div class="livebar">
   <span id="dot24" class="dot" aria-hidden="true"></span>
   <b id="lbl24">Mesin 24/7: Menunggu</b>
-  <span class="s" id="info24" style="margin-left:auto">05:00 • 5x11</span>
+  <span class="s" id="info24" style="margin-left:auto">05:00 • otomatis</span>
 </div>
 <template id="profil-publik">
   <div class="profil-box">
@@ -99,18 +99,14 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
 <div id="stage">
   <section id="das" data-t="das">
     <div class="card profil"></div>
+    <div class="card"><b id="papanJudul">Video hari ini</b><div id="papan"></div><button class="g" id="lanjut">Buat / lanjutkan produksi</button></div>
+    <div class="card"><b>Request ide</b><textarea id="ide" rows="2" placeholder="Tulis ide..."></textarea><select id="ideJenis"><option value="psiko">Psikologi</option><option value="drama">Drama</option></select><div class="row"><button class="w" id="ideMik">🎤 Suara</button><button id="ideSimpan">Simpan ide</button></div><div id="antrean"></div></div>
     <div class="card">
       <b>Request video</b>
       <input id="topik" placeholder="Masukkan topik request (mis. overthinking, burnout, relasi)">
-      <select id="jml">
-        <option value="9">9 adegan</option>
-        <option value="11" selected>11 adegan</option>
-        <option value="15">15 adegan</option>
-        <option value="20">20 adegan</option>
-      </select>
       <button id="go">Buat video</button>
       <progress id="bar" max="100" value="0"></progress>
-      <p class="s" id="status">Paket otomatis psikologi 5x11 mulai 05:00 (slot 10:00–21:00).</p>
+      <p class="s" id="status">Paket otomatis psikologi otomatis mulai 05:00 (slot 10:00–21:00).</p>
       <div id="live"></div>
     </div>
   </section>
@@ -139,6 +135,15 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
 
   <section id="per" data-t="per">
     <div class="card m"><label class="sw"><b>Profil kantor</b><input type="checkbox"><i></i></label><div class="isi"><div class="profil"></div></div></div>
+    <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
+    <div class="card m"><label class="sw"><b>Produksi otomatis</b><input type="checkbox"><i></i></label><div class="isi">
+<label class="s">Tema<select id="cTema"><option value="psiko">Psikologi (5 video)</option><option value="drama">Drama (2 episode)</option><option value="campur">Campur (4 psikologi + 1 drama)</option><option value="request">Request (antrean ide)</option></select></label>
+<label class="s">Gaya video<select id="cGaya"><option value="lama">Seperti sekarang</option><option value="jkm">Seperti JKM</option><option value="gerak">JKM bergerak</option><option value="sinema">Sinematik (rekomendasi)</option><option value="drama">Drama</option></select></label>
+<label class="s">Adegan<select id="cAdegan"><option>11</option><option>15</option><option>20</option><option>25</option><option value="0">Request jumlah</option></select></label>
+<input id="cCustom" type="number" min="11" max="30" placeholder="Jumlah adegan (11-30)">
+<label class="s">Mesin<select><option>Gratis</option><option disabled>Premium (belum tersambung)</option></select></label>
+<label class="s">Narator<select id="suaraNar"><option value="Aoede">Wanita lembut</option><option value="Kore">Wanita tegas</option><option value="Charon">Pria tenang</option><option value="Puck">Pria ceria</option></select></label>
+<p class="s">Tema, gaya, dan adegan berlaku untuk produksi otomatis besok. Tombol buat manual langsung memakai pilihan terbaru.</p></div></div>
     <div class="card m"><label class="sw"><b>Kontrol otomatis 05:00 &amp; request</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="ruleInfo"></p><button class="w" id="overrideReq">Buka kunci request hari ini</button></div></div>
     <div class="card m"><label class="sw"><b>Akun &amp; PIN darurat</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="akunInfo">Status akun: belum dicek</p><button class="r" id="logoutBtn" type="button">Keluar akun</button><input id="p1" type="password" inputmode="numeric" placeholder="PIN darurat baru (min. 6 angka)"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN darurat baru"><button id="gantiPin">Simpan PIN darurat</button></div></div>
     <div class="card m"><label class="sw"><b>API key</b><input type="checkbox"><i></i></label><div class="isi"><select id="jenis"><option>Gemini</option><option>Groq</option><option>Hugging Face</option><option>OpenRouter</option><option>Lainnya</option></select><input id="label" placeholder="Nama (opsional)"><input id="key" type="password" placeholder="Tempel API key"><button id="tambah">Simpan &amp; periksa</button><div id="keys"></div><p class="s">Rotasi otomatis A → B → C tanpa menurunkan kualitas. Kuota harian reset otomatis besok.</p></div></div>
@@ -146,8 +151,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m" id="mNama"><label class="sw"><b>Nama mesin</b><input type="checkbox"><i></i></label><div class="isi"><input id="inNama"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m" id="mLogo"><label class="sw"><b>Logo aplikasi</b><input type="checkbox"><i></i></label><div class="isi"><input id="inLogo" type="file" accept="image/*"><img id="pratinjau" width="96"><p class="s">Matikan tombol untuk menyimpan.</p></div></div>
     <div class="card m"><label class="sw"><b>Optimalisasi &amp; keamanan</b><input type="checkbox"><i></i></label><div class="isi"><label class="s" for="retensi">Penyimpanan video (hapus otomatis)</label><select id="retensi"><option value="1">1 hari</option><option value="7">7 hari</option><option value="30">30 hari</option><option value="0">Off — hapus manual</option></select><p class="s" id="opt"></p><button id="optNow">Jalankan sekarang</button></div></div>
-    <div class="card m"><label class="sw"><b>Musik latar belakang</b><input type="checkbox"><i></i></label><div class="isi"><label class="s" for="musikMode">Mode</label><select id="musikMode"><option value="default">Default (yang sekarang)</option><option value="tenang">Tenang</option><option value="semangat">Semangat</option><option value="sendiri">Musik sendiri</option><option value="off">Off — tanpa musik</option></select><label class="s" for="musikVol">Volume: <span id="musikVolLabel">70</span>%</label><input id="musikVol" type="range" min="1" max="100" value="70"><div id="musikSendiriBox" hidden><input id="musikFile" type="file" accept="audio/*"><p class="s" id="musikFileInfo">Belum ada file.</p><button class="w" id="musikHapus">Hapus file</button></div><button class="w" id="musikPreview">Dengar contoh</button><p class="s">Musik diputar saat video dibuat. File sendiri disimpan di perangkat (maks 10 MB).</p></div></div>
-    <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
+    <div class="card m"><label class="sw"><b>Musik latar belakang</b><input type="checkbox"><i></i></label><div class="isi"><label class="s" for="musikMode">Mode</label><select id="musikMode"><option value="default">Default (yang sekarang)</option><option value="tenang">Tenang</option><option value="semangat">Semangat</option><option value="sendiri">Musik sendiri</option><option value="off">Off — tanpa musik</option></select><label class="s" for="musikVol">Volume: <span id="musikVolLabel">70</span>%</label><input id="musikVol" type="range" min="0" max="100" value="70"><div id="musikSendiriBox" hidden><input id="musikFile" type="file" accept="audio/*"><p class="s" id="musikFileInfo">Belum ada file.</p><button class="w" id="musikHapus">Hapus file</button></div><button class="w" id="musikPreview">Dengar contoh</button><p class="s">Musik diputar saat video dibuat. File sendiri disimpan di perangkat (maks 10 MB).</p></div></div>
     <div class="card m"><label class="sw"><b>Reset data keseluruhan</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Menghapus semua video, key, nama, logo, dan PIN darurat mesin ini. Ketik kembali: reset</p><input id="ketik" autocapitalize="off"><button class="r" id="reset">Reset</button></div></div>
   </section>
 </div>
@@ -200,7 +204,7 @@ const JAM_MULAI_AUTO='05:00';
 const HARI_MS=24*60*60*1000;
 const getRetensi=()=>{const n=Number(get('mv_retensi',1));return Number.isFinite(n)?n:1};
 const getMusikMode=()=>get('mv_musik_mode','default');
-const getMusikVol=()=>{const n=Number(get('mv_musik_vol',70));return (n>=1&&n<=100)?n:70};
+const getMusikVol=()=>{const n=Number(get('mv_musik_vol',70));return (n>=0&&n<=100)?n:70};
 let AC,busy=false,batchRunning=false,activeTab='das',scrollSyncTimer=null,supabaseSession=null,recoveryMode=false;
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}};
 let keys=get('mv_keys',null);
@@ -238,7 +242,7 @@ function updateIndikator247(){
   else if(siap&&!document.hidden){dot.classList.add('on');lbl.textContent='Mesin 24/7: Aktif & standby'}
   else if(document.hidden){lbl.textContent='Mesin 24/7: Jeda (tab latar)'}
   else{lbl.textContent='Mesin 24/7: Butuh key Gemini'}
-  info.textContent=`${new Date().toTimeString().slice(0,5)} • 5x11`;
+  info.textContent=`${new Date().toTimeString().slice(0,5)} • otomatis`;
 }
 document.addEventListener('visibilitychange',updateIndikator247);
 
@@ -319,7 +323,7 @@ function teks(prompt,cari,groqDulu){
 }
 function suara(text){
   return gilir(['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'].map(m=>async()=>{
-    const p=await gem(m,{contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Kore'}}}});
+    const p=await gem(m,{contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:get('mv_suara','Aoede')}}}});
     const d=p.find(x=>x.inlineData)?.inlineData;
     if(!d)throw Error('Suara tidak diterima');
     const u=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
@@ -412,7 +416,7 @@ function frame(g,sc,i,t,mulut){
 
 /* ---------- musik latar belakang ---------- */
 async function musik(ctx,lama,mode,vol){
-  if(mode==='off')return;
+  if(mode==='off'||!vol)return;
   const volNorm=(vol/100)*0.1;
   
   if(mode==='sendiri'){
@@ -507,8 +511,8 @@ async function syncRequestLock(){
   const all=await op('readonly',s=>s.getAll());
   const slotHari=all.filter(v=>v.tanggalJadwal===today).length;
   const override=get('mv_req_override','')===today;
-  const terkunci=!batchRunning&&!override&&(jam>=JAM_MULAI_AUTO)&&slotHari<5;
-  $('#topik').disabled=$('#jml').disabled=$('#go').disabled=terkunci||busy;
+  const terkunci=batchRunning;
+  $('#topik').disabled=$('#go').disabled=terkunci||busy;
   if($('#ruleInfo')){
     $('#ruleInfo').textContent=`Tanggal: ${today} • Slot psikologi hari ini: ${slotHari}/5 • Status request: ${terkunci?'TERKUNCI (menunggu 5 video psikologi selesai)':'TERBUKA'}`;
   }
@@ -550,7 +554,9 @@ async function draw(){
 async function buat(opts={}){
   const isAuto=Boolean(opts.auto);
   if(!kunciGemini())return say('Belum ada key Gemini yang aktif. Isi di Peraturan > API key.');
-  const reqTeks=$('#topik').value.trim();
+  const reqTeks=(opts.topik??$('#topik').value).trim();
+  const C=cfg(!isAuto),kat=opts.kat||(C.gaya==='drama'?'drama':'psiko');
+  const gaya=kat==='drama'&&C.gaya==='lama'?'drama':C.gaya;
   if(!isAuto&&!reqTeks)return say('Masukkan topik request terlebih dahulu.');
 
   busy=true;updateIndikator247();await syncRequestLock();
@@ -558,33 +564,33 @@ async function buat(opts={}){
   let lock;
   try{
     try{lock=await navigator.wakeLock.request('screen')}catch(e){}
-    const topik=isAuto?'psikologi manusia secara luas (otomatis pilih cabang berbeda setiap video: kognitif, emosi, sosial, relasi, kebiasaan, atau pengambilan keputusan)':reqTeks;
+    const topik=opts.topik?reqTeks:isAuto?'psikologi manusia secara luas (otomatis pilih cabang berbeda setiap video: kognitif, emosi, sosial, relasi, kebiasaan, atau pengambilan keputusan)':reqTeks;
     const dbList=await op('readonly',s=>s.getAll());
     const riwayat=get('mv_riwayat_topik',[]);
     const lama=[...new Set([...dbList.map(v=>v.judul),...riwayat.map(x=>x.judul)])].slice(-60).join(' | ');
-    const jml=+(opts.jml||$('#jml').value);
-    const kunciDraf=`${isAuto?'auto':'req'}|${topik.toLowerCase()}|${jml}|${lama.slice(-80)}`;
+    const jml=C.adegan;
+    const seri=get('mv_drama',null);
+    const kunciDraf=`${kat}|${seri?.episode||0}|${isAuto?'auto':'req'}|${topik.toLowerCase()}|${jml}|${lama.slice(-80)}`;
 
     let simpan=get('mv_draf',null);
     if(simpan?.kunci!==kunciDraf){
-      say('1/4 Meriset topik...',5);
-      const riset=await teks(
-        `Riset satu fenomena mendalam tentang "${topik}" untuk video pendek. ` +
-        `WAJIB berbeda dan tidak boleh mengulang judul/sudut ini: ${lama||'-'}. ` +
-        `Sertakan temuan riset ilmiah/psikologi nyata (konsep/efek, mekanisme otak/perasaan, dan sumber/studi yang dapat dipertanggungjawabkan) serta sensasi sehari-hari yang dekat di hati pendengar. Jangan mengarang angka statistik.`,
-        true
-      );
+      const format=`Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 18-22 kata (total harus lebih dari 1 menit). Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: fixed look of main characters","ringkasan":"ringkasan cerita","adegan":[{"judul":"maks 4 kata","narasi":"..","visual":"English scene description, no text","emosi":"senang|sedih|stres|lelah|marah|kaget|tenang|semangat|bingung|bangga","aksi":"kerja|pikir|tunjuk|rayakan|lelah","latar":"kantor|jam|grafik|rumah|rapat"}]}`;
+      let prompt,web=true;
+      if(kat==='drama'){
+        say('1/4 Mengarang cerita...',10);
+        const lanjut=seri&&!opts.topik;
+        prompt=`Tulis episode ${lanjut?seri.episode+1:1} drama bersambung bergaya drama China: konflik kuat di kalimat pertama, dialog emosional yang dibacakan narator, akhir menggantung. ${lanjut?`Lanjutkan: ${seri.ringkasan}. Tokoh tetap: ${seri.tokoh}.`:`Ide: ${opts.topik||reqTeks||'bebas, orisinal'}.`} ${format}`;
+      }else{
+        say('1/4 Meriset topik...',5);
+        const riset=await teks(`Riset satu fenomena psikologi tentang "${topik}" untuk video pendek. Tidak boleh mengulang: ${lama||'-'}. Sertakan temuan dan sumber nyata, jangan mengarang angka.`,true);
+        web=riset.web;
+        prompt=`Berdasarkan riset:\n${riset.t}\nSudut pandang "kamu", empatik, akurat. ${format}`;
+      }
       say('2/4 Menulis naskah...',15);
-      var out=(await teks(
-        `Berdasarkan riset ini:\n${riset.t}\n` +
-        `Buat naskah video bahasa Indonesia tepat ${jml} adegan yang intim, empatik, dan mudah dirasakan (gunakan sudut pandang "kamu", tetap akurat sesuai riset, tanpa mengarang angka). ` +
-        `Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#psikologi","#kesadaran"],"thumbnail":"maks 5 kata","adegan":[{"judul":"maks 4 kata","narasi":"maks 22 kata","emosi":"senang|sedih|stres|lelah|marah|kaget|tenang|semangat|bingung|bangga","aksi":"kerja|pikir|tunjuk|rayakan|lelah","latar":"kantor|jam|grafik|rumah|rapat"}]}`,
-        false,true
-      )).t;
-      simpan={kunci:kunciDraf,topik,jml,out,web:riset.web};
+      simpan={kunci:kunciDraf,topik,jml,out:(await teks(prompt,false,true)).t,web};
     }
     const n=JSON.parse(simpan.out.slice(simpan.out.indexOf('{'),simpan.out.lastIndexOf('}')+1));
-    if(isAuto&&sudahPernahAda(n.judul,riwayat,dbList)){
+    if(isAuto&&kat!=='drama'&&sudahPernahAda(n.judul,riwayat,dbList)){
       localStorage.removeItem('mv_draf');
       throw Error('Judul terdeteksi mirip dengan riwayat. Akan dicoba sudut baru.');
     }
@@ -596,6 +602,7 @@ async function buat(opts={}){
     const N=A.map(a=>a.narasi);
     potong(await suara(N.join('\n\n')),N).forEach((b,i)=>{A[i].audio=b;A[i].total=jml;A[i].dur=b.duration+.4});
 
+    if(gaya!=='lama')await siapkanGambar(A,n.tokoh||'',gaya);
     say('4/4 Menyusun video. Biarkan halaman terbuka.',60);
     const c=document.createElement('canvas');c.width=W;c.height=H;$('#live').replaceChildren(c);
     const g=c.getContext('2d');
@@ -623,7 +630,7 @@ async function buat(opts={}){
       for(let f=0;f<F[i];f++,ke++){
         const awal=Math.floor(f/FPS*sr);
         let puncak=0;for(let k=awal;k<awal+1024&&k<d.length;k++)puncak=Math.max(puncak,Math.abs(d[k]));
-        frame(g,A[i],i,f/FPS,Math.min(1,puncak*1.8));
+        A[i].img?frameGambar(g,A[i],i,f/FPS,gaya):frame(g,A[i],i,f/FPS,Math.min(1,puncak*1.8));
         await gambar.add(ke/FPS,1/FPS);
         if(ke%30==0){say(`4/4 Menyusun video: ${Math.round(ke/FPS)} dari ${Math.round(total)} detik`,60+Math.round(39*ke/(total*FPS)));await wait(0)}
       }
@@ -640,7 +647,9 @@ async function buat(opts={}){
     riwayat.push({judul:judulFinal,tgl:Date.now()});
     simpanLS('mv_riwayat_topik',riwayat.slice(-250));
     localStorage.removeItem('mv_draf');
-    say('Selesai. Video masuk ke Asset.',100);draw();renderJadwalInfo();
+    if(kat==='drama')simpanLS('mv_drama',{episode:(opts.topik?0:seri?.episode||0)+1,ringkasan:String(n.ringkasan||n.deskripsi).slice(0,1500),tokoh:n.tokoh||''});
+    const kosong=A.filter(a=>gaya!=='lama'&&!a.img).length;
+    say('Selesai. Video masuk ke Asset.'+(kosong?` (${kosong} gambar gagal, memakai karakter lama)`:''),100);draw();renderJadwalInfo();
     return true;
   }catch(e){say('Gagal: '+e.message);return false}
   finally{
@@ -649,25 +658,110 @@ async function buat(opts={}){
   }
 }
 
-async function jalankanPaketOtomatis05(){
-  if(busy||batchRunning||!keyGeminiBisa().length)return;
-  const jam=new Date().toTimeString().slice(0,5);
-  if(jam<JAM_MULAI_AUTO)return;
-  const today=tglLokal();
-  const all=await op('readonly',s=>s.getAll());
-  const terpakai=new Set(all.filter(v=>v.tanggalJadwal===today).map(v=>v.jadwalSlot));
-  const kosong=JADWAL_SLOT.filter(s=>!terpakai.has(s));
-  if(!kosong.length)return;
-
-  batchRunning=true;await syncRequestLock();
-  try{
-    for(const slot of kosong){
-      say(`Otomatis 05:00: membuat video slot ${slot} (11 adegan)...`,5);
-      const ok=await buat({auto:true,jml:11,slot});
-      if(!ok)break;
-      await wait(1500);
+const AWAL={tema:'psiko',gaya:'lama',adegan:11};
+function cfgData(){const c=get('mv_cfg',{kini:AWAL,baru:AWAL,tgl:''});if(c.tgl!==tglLokal())c.kini=c.baru;return c}
+function cfg(terbaru){const c=cfgData(),x={...(terbaru?c.baru:c.kini)};x.adegan=Math.min(30,Math.max(11,+x.adegan||11));return x}
+const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
+async function siapkanGambar(A,tokoh,gaya){
+  const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
+  const rupa=gaya==='jkm'||gaya==='gerak'?'clean flat vector illustration':gaya==='drama'?'cinematic chinese drama, dramatic light, semi realistic illustration':'cinematic illustration, soft light';
+  let gagal=0;
+  for(const[i,a]of A.entries()){
+    if(gagal>1)break;
+    say(`Membuat gambar ${i+1}/${A.length}...`,30+Math.round(30*i/A.length));
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(`${rupa}, ${tokoh}, ${a.visual||a.judul}, no text, no letters`)}?width=${tinggi===768?768:720}&height=${tinggi}&seed=${benih}&nologo=true`;
+    for(let coba=0;coba<2&&!a.img;coba++){
+      try{const res=await fetch(url,{signal:AbortSignal.timeout(90000)});if(!res.ok)throw 0;a.img=await createImageBitmap(await res.blob())}
+      catch(e){await wait(16000)}
     }
-  }finally{batchRunning=false;await syncRequestLock();renderJadwalInfo()}
+    gagal=a.img?0:gagal+1;
+    if(a.img){const k=document.createElement('canvas');k.width=27;k.height=48;tutup(k.getContext('2d'),a.img,0,0,27,48,1,0);a.buram=k}
+  }
+}
+function tutup(g,im,x,y,w,h,z,geser){const k=Math.max(w/im.width,h/im.height)*z,lw=im.width*k,lh=im.height*k;g.drawImage(im,x+(w-lw)/2+geser*(lw-w)/2,y+(h-lh)/2,lw,lh)}
+function frameGambar(g,sc,i,t,gaya){
+  const p=Math.min(1,t/sc.dur),gerak=gaya!=='jkm',z=gerak?1.04+.12*(i%2?1-p:p):1,geser=gerak?(i%3-1)*(p-.5):0;
+  const kartu=gaya==='jkm'||gaya==='gerak';
+  if(kartu){
+    g.imageSmoothingQuality='high';g.drawImage(sc.buram,0,0,W,H);g.fillStyle='#0003';g.fillRect(0,0,W,H);
+    g.save();g.beginPath();g.roundRect(40,170,640,640,30);g.clip();tutup(g,sc.img,40,170,640,640,z,geser);g.restore();
+  }else{
+    tutup(g,sc.img,0,0,W,H,z,geser);
+    if(gaya==='drama'){g.fillStyle='#000';g.fillRect(0,0,W,90);g.fillRect(0,H-90,W,90)}
+  }
+  const w=sc.narasi.split(/\s+/),jum=w.join('').length;let kum=0,at=0;
+  while(at<w.length-1){kum+=w[at].length;if(kum/jum>t/Math.max(1,sc.dur-.4))break;at++}
+  const awal=at-at%6,kel=w.slice(awal,awal+6),y=kartu?900:960;
+  kotak(g,40,y,640,190,24,'#000b');
+  g.font='bold 38px system-ui,sans-serif';g.textAlign='left';
+  [kel.slice(0,3),kel.slice(3)].forEach((br,n)=>{
+    let x=(W-g.measureText(br.join(' ')).width)/2;
+    br.forEach((k,j)=>{g.fillStyle=gerak&&awal+n*3+j===at?'#fde047':'#fff';g.fillText(k,x,y+80+n*60);x+=g.measureText(k+' ').width});
+  });
+  g.textAlign='center';
+  if(gerak&&i&&t<.3){g.globalAlpha=1-t/.3;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}
+}
+const statSlot=()=>{const x=get('mv_slot',null);return x&&x.tgl===tglLokal()?x:{tgl:tglLokal(),s:{}}};
+function setSlot(slot,st,msg=''){const x=statSlot();x.s[slot]={st,msg};simpanLS('mv_slot',x);renderPapan()}
+async function renderPapan(){
+  const all=await op('readonly',s=>s.getAll()),x=statSlot(),box=$('#papan'),R=RENCANA[cfg().tema];box.innerHTML='';let jadi=0;
+  R.forEach((kat,i)=>{
+    const slot=JADWAL_SLOT[i],v=all.find(a=>a.tanggalJadwal===x.tgl&&a.jadwalSlot===slot),c=x.s[slot]||{};
+    const ok=v||c.st==='jadi';if(ok)jadi++;
+    const d=document.createElement('p');d.className='s';
+    d.textContent=`${slot} ${kat} : ${ok?'✅ '+(v?.judul||'jadi'):c.st==='gagal'?'❌ '+c.msg:c.st==='proses'&&batchRunning?'🎬 dibuat':'⏳ antre'}`;box.append(d);
+  });
+  $('#papanJudul').textContent=`Video hari ini: ${jadi} dari ${R.length}`;
+}
+async function jalankanPaketOtomatis05(manual){
+  manual=manual===true;
+  if(busy||batchRunning||!keyGeminiBisa().length)return manual&&say('Mesin sibuk atau key Gemini belum aktif.');
+  if(!manual&&new Date().toTimeString().slice(0,5)<JAM_MULAI_AUTO)return;
+  const x=statSlot();
+  if(!manual&&Object.values(x.s).some(c=>c.st==='gagal'))return;
+  batchRunning=true;
+  try{
+    const all=await op('readonly',s=>s.getAll());
+    for(const[i,jenis]of RENCANA[cfg().tema].entries()){
+      const slot=JADWAL_SLOT[i];
+      if(x.s[slot]?.st==='jadi'||all.some(v=>v.tanggalJadwal===x.tgl&&v.jadwalSlot===slot))continue;
+      const ide=jenis==='req'?get('mv_ide',[])[0]:null;
+      setSlot(slot,'proses');
+      const ok=await buat({auto:true,slot,kat:ide?.kat||(jenis==='drama'?'drama':'psiko'),topik:ide?.t});
+      setSlot(slot,ok?'jadi':'gagal',ok?'':$('#status').textContent);
+      if(!ok)break;
+      if(ide)hapusIde(ide.id);
+    }
+  }finally{batchRunning=false;await syncRequestLock();renderJadwalInfo();renderPapan()}
+}
+function hapusIde(id){simpanLS('mv_ide',get('mv_ide',[]).filter(a=>a.id!==id));renderIde()}
+function renderIde(){
+  const box=$('#antrean');box.innerHTML='';
+  get('mv_ide',[]).forEach(a=>{
+    const d=document.createElement('div');d.innerHTML='<p class="s"></p><div class="row"><button>Buat sekarang</button><button class="r">Hapus</button></div>';
+    d.querySelector('p').textContent=`${a.kat}: ${a.t}`;
+    const[m,h]=d.querySelectorAll('button');
+    m.onclick=async()=>{if(!busy&&!batchRunning&&await buat({topik:a.t,kat:a.kat}))hapusIde(a.id)};
+    h.onclick=()=>hapusIde(a.id);box.append(d);
+  });
+}
+function pasangProduksi(){
+  const c=cfgData().baru,isi={cTema:'tema',cGaya:'gaya',cAdegan:'adegan'};
+  const custom=$('#cCustom'),baku=[11,15,20,25].includes(+c.adegan);
+  for(const[id,k]of Object.entries(isi))$('#'+id).value=c[k];
+  if(!baku){$('#cAdegan').value='0';custom.value=c.adegan}
+  custom.hidden=baku;
+  const simpan=()=>{
+    if(busy||batchRunning){alert('Tunggu mesin standby.');return pasangProduksi()}
+    const d=cfgData(),a=$('#cAdegan').value;custom.hidden=a!=='0';
+    d.baru={tema:$('#cTema').value,gaya:$('#cGaya').value,adegan:+a||+custom.value||11};d.tgl=tglLokal();simpanLS('mv_cfg',d);
+  };
+  ['cTema','cGaya','cAdegan','cCustom'].forEach(id=>$('#'+id).onchange=simpan);
+  $('#suaraNar').value=get('mv_suara','Aoede');$('#suaraNar').onchange=e=>simpanLS('mv_suara',e.target.value);
+  $('#lanjut').onclick=()=>jalankanPaketOtomatis05(true);
+  $('#ideSimpan').onclick=()=>{const t=$('#ide').value.trim();if(!t)return;simpanLS('mv_ide',[...get('mv_ide',[]),{id:Date.now(),t,kat:$('#ideJenis').value}]);$('#ide').value='';renderIde()};
+  $('#ideMik').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Pakai Chrome.');const m=new R();m.lang='id-ID';m.onresult=e=>$('#ide').value+=e.results[0][0].transcript+' ';m.start()};
+  renderIde();renderPapan();
 }
 
 async function cekJadwalUpload(paksa=false){
@@ -1030,7 +1124,7 @@ setInterval(()=>{
 $('#reset').onclick=async()=>{
   if(busy||$('#ketik').value.trim()!='reset')return alert('Ketik: reset');
   await op('readwrite',s=>s.clear());
-  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_retensi','mv_musik_mode','mv_musik_vol','mv_riwayat_topik','mv_req_override','mv_tab'].forEach(k=>localStorage.removeItem(k));
+  ['mv_pin','mv_nama','mv_logo','mv_opt','mv_draf','mv_key','mv_chat','mv_kop','mv_webhook','mv_retensi','mv_musik_mode','mv_musik_vol','mv_riwayat_topik','mv_req_override','mv_tab','mv_slot','mv_suara','mv_cfg','mv_ide','mv_drama'].forEach(k=>localStorage.removeItem(k));
   setDaruratAktif(false);
   await sb.auth.signOut().catch(()=>{});
   simpanLS('mv_keys',[]);location.reload();
@@ -1093,6 +1187,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').cat
   bersihkanKadaluarsa().catch(()=>{});
   await draw().catch(e=>say('Penyimpanan tidak tersedia: '+e.message));
   await syncRequestLock();
+  pasangProduksi();
 
   const {data}=await sb.auth.getSession().catch(()=>({data:{session:null}}));
   supabaseSession=data?.session||null;
