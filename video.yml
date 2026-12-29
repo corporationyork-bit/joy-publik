@@ -1,0 +1,35 @@
+name: Buat video otomatis
+on:
+  schedule:
+    - cron: '0 22 * * *'   # 05.00 WIB
+  workflow_dispatch:
+    inputs:
+      jumlah:
+        description: Jumlah video (1-5)
+        default: '1'
+jobs:
+  video:
+    runs-on: windows-latest   # Chrome di Windows mendukung MP4 (H.264 + AAC)
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.56.1
+      - uses: actions/cache@v4
+        with:
+          path: riwayat.json
+          key: riwayat-${{ github.run_id }}
+          restore-keys: riwayat-
+      - run: node robot/buat.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JUMLAH: ${{ inputs.jumlah || '1' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-${{ github.run_number }}
+          path: hasil/
+          if-no-files-found: ignore
+          retention-days: 7
