@@ -138,7 +138,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
     <div class="card m"><label class="sw"><b>Produksi otomatis</b><input type="checkbox"><i></i></label><div class="isi">
 <label class="s">Tema<select id="cTema"><option value="psiko">Psikologi (5 video)</option><option value="drama">Drama (2 episode)</option><option value="campur">Campur (4 psikologi + 1 drama)</option><option value="request">Request (antrean ide)</option></select></label>
-<label class="s">Gaya video<select id="cGaya"><option value="lama">Seperti sekarang</option><option value="jkm">Seperti JKM</option><option value="gerak">JKM bergerak</option><option value="sinema">Sinematik (rekomendasi)</option><option value="drama">Drama</option></select></label>
+<label class="s">Gaya video<select id="cGaya"><option value="lama">Seperti sekarang</option><option value="jkm">Seperti JKM</option><option value="gerak">JKM bergerak</option><option value="sinema">Sinematik (rekomendasi)</option><option value="drama">Drama China anime</option></select></label>
 <label class="s">Adegan<select id="cAdegan"><option>11</option><option>15</option><option>20</option><option>25</option><option value="0">Request jumlah</option></select></label>
 <input id="cCustom" type="number" min="11" max="30" placeholder="Jumlah adegan (11-30)">
 <label class="s">Mesin<select><option>Gratis</option><option disabled>Premium (belum tersambung)</option></select></label>
@@ -443,10 +443,11 @@ async function musik(ctx,lama,mode,vol){
   const presets={
     default:[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],
     tenang:[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],
+    drama:[[220,262,330],[175,220,262],[147,175,220],[165,208,247]],
     semangat:[[392,494,587],[330,392,494],[262,330,392],[294,370,440]]
   };
   const C=presets[mode]||presets.default;
-  const tempo=mode==='tenang'?0.5:(mode==='semangat'?0.25:0.38);
+  const tempo=mode==='drama'?0.6:mode==='tenang'?0.5:(mode==='semangat'?0.25:0.38);
   const amp=mode==='semangat'?1.3:1;
   
   for(let n=0;n*tempo<lama;n++){
@@ -579,7 +580,7 @@ async function buat(opts={}){
       if(kat==='drama'){
         say('1/4 Mengarang cerita...',10);
         const lanjut=seri&&!opts.topik;
-        prompt=`Tulis episode ${lanjut?seri.episode+1:1} drama bersambung bergaya drama China: konflik kuat di kalimat pertama, dialog emosional yang dibacakan narator, akhir menggantung. ${lanjut?`Lanjutkan: ${seri.ringkasan}. Tokoh tetap: ${seri.tokoh}.`:`Ide: ${opts.topik||reqTeks||'bebas, orisinal'}.`} ${format}`;
+        prompt=`Tulis episode ${lanjut?seri.episode+1:1} drama bersambung bergaya drama China: konflik kuat di kalimat pertama, dialog emosional yang dibacakan narator, akhir menggantung. Dialog pendek diawali nama tokoh, diselingi narasi singkat. Field visual: sering close-up wajah saat emosional. ${lanjut?`Lanjutkan: ${seri.ringkasan}. Tokoh tetap: ${seri.tokoh}.`:`Ide: ${opts.topik||reqTeks||'bebas, orisinal'}.`} ${format}`;
       }else{
         say('1/4 Meriset topik...',5);
         const riset=await teks(`Riset satu fenomena psikologi tentang "${topik}" untuk video pendek. Tidak boleh mengulang: ${lama||'-'}. Sertakan temuan dan sumber nyata, jangan mengarang angka.`,true);
@@ -625,7 +626,7 @@ async function buat(opts={}){
     const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/+esm');
     const FPS=30,F=A.map(a=>Math.ceil(a.dur*FPS)),total=F.reduce((x,y)=>x+y,0)/FPS;
     const off=new OfflineAudioContext(1,Math.ceil(total*48000),48000);
-    await musik(off,total,getMusikMode(),getMusikVol());
+    await musik(off,total,kat==='drama'&&getMusikMode()==='default'?'drama':getMusikMode(),getMusikVol());
     let mulai=0;
     A.forEach((a,i)=>{const v=off.createBufferSource();v.buffer=a.audio;v.connect(off.destination);v.start(mulai);mulai+=F[i]/FPS});
     const mix=await off.startRendering();
@@ -674,7 +675,7 @@ function cfg(terbaru){const c=cfgData(),x={...(terbaru?c.baru:c.kini)};x.adegan=
 const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
 async function siapkanGambar(A,tokoh,gaya){
   const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
-  const rupa=gaya==='jkm'||gaya==='gerak'?'clean flat vector illustration':gaya==='drama'?'cinematic chinese drama, dramatic light, semi realistic illustration':'cinematic illustration, soft light';
+  const rupa=gaya==='jkm'||gaya==='gerak'?'clean flat vector illustration':gaya==='drama'?'chinese donghua anime style, detailed expressive faces, warm red lantern light, rainy night mood, original characters':'cinematic illustration, soft light';
   let gagal=0;
   for(const[i,a]of A.entries()){
     if(gagal>1)break;
@@ -689,6 +690,15 @@ async function siapkanGambar(A,tokoh,gaya){
   }
 }
 function tutup(g,im,x,y,w,h,z,geser){const k=Math.max(w/im.width,h/im.height)*z,lw=im.width*k,lh=im.height*k;g.drawImage(im,x+(w-lw)/2+geser*(lw-w)/2,y+(h-lh)/2,lw,lh)}
+function efekDrama(g,t){
+  const c=g.createRadialGradient(W/2,200,50,W/2,200,800);
+  c.addColorStop(0,`rgba(255,150,60,${.16+.05*Math.sin(t*5)})`);c.addColorStop(1,'rgba(20,0,10,.35)');
+  g.fillStyle=c;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.beginPath();
+  for(let j=0;j<90;j++){const x=(j*137)%W,y=(j*211+t*(900+j%5*120))%H;g.moveTo(x,y);g.lineTo(x-7,y+34)}
+  g.stroke();
+  g.fillStyle='#000';g.fillRect(0,0,W,90);g.fillRect(0,H-90,W,90);
+}
 function frameGambar(g,sc,i,t,gaya){
   const p=Math.min(1,t/sc.dur),gerak=gaya!=='jkm',z=gerak?1.04+.12*(i%2?1-p:p):1,geser=gerak?(i%3-1)*(p-.5):0;
   const kartu=gaya==='jkm'||gaya==='gerak';
@@ -697,7 +707,7 @@ function frameGambar(g,sc,i,t,gaya){
     g.save();g.beginPath();g.roundRect(40,170,640,640,30);g.clip();tutup(g,sc.img,40,170,640,640,z,geser);g.restore();
   }else{
     tutup(g,sc.img,0,0,W,H,z,geser);
-    if(gaya==='drama'){g.fillStyle='#000';g.fillRect(0,0,W,90);g.fillRect(0,H-90,W,90)}
+    if(gaya==='drama')efekDrama(g,t);
   }
   const w=sc.narasi.split(/\s+/),jum=w.join('').length;let kum=0,at=0;
   while(at<w.length-1){kum+=w[at].length;if(kum/jum>t/Math.max(1,sc.dur-.4))break;at++}
