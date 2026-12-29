@@ -587,7 +587,17 @@ async function buat(opts={}){
         prompt=`Berdasarkan riset:\n${riset.t}\nSudut pandang "kamu", empatik, akurat. ${format}`;
       }
       say('2/4 Menulis naskah...',15);
-      simpan={kunci:kunciDraf,topik,jml,out:(await teks(prompt,false,true)).t,web};
+      let out='';
+      for(let coba=1;coba<=3&&!out;coba++){
+        const t=(await teks(prompt+' Pastikan JSON valid: tanda kutip di dalam teks pakai kutip tunggal.',false,coba<3)).t;
+        try{
+          const x=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1).replace(/,\s*([}\]])/g,'$1');
+          if((JSON.parse(x).adegan||[]).length<jml)throw 0;
+          out=x;
+        }catch(e){say(`Naskah rusak atau kurang, menulis ulang (${coba}/3)...`,15)}
+      }
+      if(!out)throw Error('Naskah gagal 3 kali. Tekan lanjutkan lagi.');
+      simpan={kunci:kunciDraf,topik,jml,out,web};
     }
     const n=JSON.parse(simpan.out.slice(simpan.out.indexOf('{'),simpan.out.lastIndexOf('}')+1));
     if(isAuto&&kat!=='drama'&&sudahPernahAda(n.judul,riwayat,dbList)){
