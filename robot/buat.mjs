@@ -34,7 +34,7 @@ await context.route(/image\.pollinations\.ai\/prompt\//, async route => {
     const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ID.trim()}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
       method: 'POST',
       headers: { authorization: `Bearer ${CF_TOKEN.trim()}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ prompt, steps: 4, seed: +u.searchParams.get('seed') || 1 }),
+      body: JSON.stringify({ prompt, steps: 4 }),
       signal: AbortSignal.timeout(60000),
     });
     const j = await res.json().catch(() => ({}));
