@@ -23,6 +23,7 @@ const riwayat = fs.existsSync('riwayat.json') ? fs.readFileSync('riwayat.json', 
 await context.addInitScript(([key, riwayat]) => {
   localStorage.setItem('mv_keys', JSON.stringify([{ jenis: 'Gemini', nama: 'server', key }]));
   localStorage.setItem('mv_riwayat_topik', riwayat);
+  sessionStorage.setItem('jkm_emergency_ok', '1');
 }, [KEY, riwayat]);
 if (process.env.UJI) await (await import('./uji-mock.mjs')).default(context);
 

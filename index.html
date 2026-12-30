@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#14284b">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
-<title>Mesin Video — Joy Karya Mandiri</title>
+<title>Mesin Video Drama — Joy Karya Mandiri</title>
 <style>
 *{box-sizing:border-box;margin:0}
 body{font:15px/1.5 system-ui,sans-serif;background:#f5f8ff;color:#172033;max-width:600px;margin:auto;padding:14px}
@@ -68,7 +68,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <p>“Ubah uang menjadi sebuah aset dan Membangun ekosistem digital yang membuat uang bekerja untuk Anda”</p>
   </div>
 </header>
-<h3 id="nama">Mesin Video Otomatis</h3>
+<h3 id="nama">Mesin Video Drama Otomatis</h3>
 <nav class="modul" id="navModul" aria-label="Navigasi modul">
   <button data-t="das">Dasbor</button>
   <button class="w" data-t="cht">Chat</button>
@@ -103,10 +103,10 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card" hidden><b>Request ide</b><textarea id="ide" rows="2" placeholder="Tulis ide..."></textarea><select id="ideJenis"><option value="psiko">Psikologi</option><option value="drama">Drama</option></select><div class="row"><button class="w" id="ideMik">🎤 Suara</button><button id="ideSimpan">Simpan ide</button></div><div id="antrean"></div></div>
     <div class="card">
       <b>Request video</b>
-      <input id="topik" placeholder="Minta video apa saja (mis. tips jualan, dongeng anak, sejarah kopi)">
-      <button id="go">Buat video</button>
+      <input id="topik" placeholder="Tulis ide drama (mis. dendam keluarga, cinta terlarang, rahasia istana)">
+      <button id="go">Buat video drama</button>
       <progress id="bar" max="100" value="0"></progress>
-      <p class="s" id="status">Paket otomatis psikologi otomatis mulai 05:00 (slot 10:00–21:00).</p>
+      <p class="s" id="status">Paket otomatis drama mulai 05:00 dan menghasilkan episode tersambung.</p>
       <div id="live"></div>
     </div>
   </section>
@@ -194,7 +194,18 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
 <script>
 const SUPABASE_URL = 'https://scerajeokddgpeyjredj.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjZXJhamVva2RkZ3BleWpyZWRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NDkyMzgsImV4cCI6MjExMzUyNTIzOH0.TFBA83k3IxIZwvy9CUY0MCitjUALk7MqY6xOElZ-iOs';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : {
+      auth:{
+        signInWithPassword:async()=>({data:null,error:new Error('Supabase belum dapat dimuat.')}),
+        resetPasswordForEmail:async()=>({error:new Error('Supabase belum dapat dimuat.')}),
+        updateUser:async()=>({data:null,error:new Error('Supabase belum dapat dimuat.')}),
+        signOut:async()=>({error:null}),
+        getSession:async()=>({data:{session:null}}),
+        onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
+      }
+    };
 
 const $=s=>document.querySelector(s);
 const W=1280,H=720;
@@ -565,7 +576,7 @@ async function buat(opts={}){
   const isAuto=Boolean(opts.auto);
   if(!kunciGemini())return say('Belum ada key Gemini yang aktif. Isi di Peraturan > API key.');
   const reqTeks=(opts.topik??$('#topik').value).trim();
-  const C=cfg(),kat='psiko';
+  const C=cfg(),kat=opts.kat||'drama';
   const gaya=kat==='drama'&&C.gaya==='lama'?'drama':C.gaya;
   if(!isAuto&&!reqTeks)return say('Masukkan topik request terlebih dahulu.');
 
@@ -684,9 +695,9 @@ async function buat(opts={}){
   }
 }
 
-const AWAL={tema:'psiko',gaya:'jkm',adegan:11};
+const AWAL={tema:'drama',gaya:'drama',adegan:25};
 function cfgData(){const c=get('mv_cfg',{kini:AWAL,baru:AWAL,tgl:''});if(c.tgl!==tglLokal())c.kini=c.baru;return c}
-function cfg(){return{tema:'psiko',gaya:'jkm',adegan:25}}
+function cfg(){return{tema:'drama',gaya:'drama',adegan:25}}
 const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
 async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
   const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
@@ -1222,7 +1233,7 @@ $('#mKop input').onchange=e=>{
   else{simpanLS('mv_kop',{nama:$('#kopNama').value.trim()||kopAwal.nama,tag:$('#kopTag').value.trim()});isiKop()}
 };
 function identitas(){
-  const n=get('mv_nama','Mesin Video Otomatis'),l=get('mv_logo','');
+  const n=get('mv_nama','Mesin Video Drama Otomatis'),l=get('mv_logo','');
   $('#nama').textContent=document.title=n;
   if(l)$('#logo').src=l;$('#pratinjau').src=$('#logo').src;$('#pratinjau').hidden=false;
 }
