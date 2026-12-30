@@ -584,7 +584,7 @@ async function buat(opts={}){
 
     let simpan=get('mv_draf',null);
     if(simpan?.kunci!==kunciDraf){
-      const format=`Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
+      const format=`Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
       let prompt,web=true;
       if(kat==='drama'){
         say('1/4 Mengarang cerita...',10);
@@ -790,7 +790,32 @@ function orangK(g,x,y,sk,o,t,hadap){
   g.restore();
 }
 
+function latarTambahan(g,nama,t){
+  const W0={pasar:['#bfe6f5','#b9a58c'],jalan:['#bfe6f5','#6b7280'],kamar:['#e6e0f8','#b08968'],rumahsakit:['#eaf6f6','#b8cfd0'],pantai:['#bfe6f5','#f2d492'],desa:['#cdeefd','#7fb069'],masjid:['#fdebd0','#c9ada7'],toko:['#fff1d6','#c79a6b']}[nama];
+  if(!W0)return false;
+  g.fillStyle=W0[0];g.fillRect(0,0,W,H);
+  if(nama==='pantai'){g.fillStyle='#3aa6d0';g.fillRect(0,330,W,130);for(let i=0;i<9;i++)garis(g,[[i*160+Math.sin(t*2+i)*25,370+(i%3)*25],[i*160+60+Math.sin(t*2+i)*25,370+(i%3)*25]],5,'#e0f7ff')}
+  g.fillStyle=W0[1];g.fillRect(0,450,W,H-450);
+  const awan=(x,y)=>[[0,0,45],[35,-12,35],[65,4,30]].forEach(([a,b,r])=>elips(g,x+a,y+b,r,r*.6,'#fff',0));
+  const atap=(x,y,w,c)=>{g.beginPath();g.moveTo(x-25,y);g.lineTo(x+w/2,y-90);g.lineTo(x+w+25,y);g.closePath();g.fillStyle=c;g.fill();g.lineWidth=4;g.strokeStyle=TINTA;g.stroke()};
+  if(['pasar','jalan','pantai','desa'].includes(nama))awan((t*14)%1400-100,80);
+  if(nama==='pasar'){[60,480,900].forEach((x,i)=>{kotakK(g,x+20,190,14,260,3,'#8d5a3b');kotakK(g,x+286,190,14,260,3,'#8d5a3b');
+    for(let k=0;k<8;k++)kotakK(g,x+k*40,150,40,60,8,k%2?'#fff':['#dc2626','#16a34a','#f59e0b'][i],3);
+    kotakK(g,x+10,340,300,110,8,'#a9744f');for(let k=0;k<8;k++)elips(g,x+40+k*34,335,18,18,['#f97316','#ef4444','#84cc16'][(k+i)%3],3)})}
+  else if(nama==='jalan'){[[30,200,'#f4a261'],[270,120,'#8ecae6'],[900,160,'#e76f51'],[1100,240,'#a8dadc']].forEach(([x,y,c])=>{kotakK(g,x,y,190,450-y,6,c);for(let a=0;a<3;a++)for(let b=y+30;b<400;b+=75)kotakK(g,x+22+a*56,b,34,42,4,'#fff',3)});
+    for(let i=0;i<8;i++)kotakK(g,(i*200-t*120)%1600+((i*200-t*120)%1600<-120?1600:0),505,100,14,6,'#fff',0)}
+  else if(nama==='kamar'){kotakK(g,90,80,260,230,10,'#bfe6f5');garis(g,[[220,80],[220,310]],4,TINTA);kotakK(g,860,260,40,190,8,'#8d5a3b');kotakK(g,890,340,340,110,14,'#7c83db');kotakK(g,910,310,110,50,20,'#fff');elips(g,480,150,45,45,'#ffe08a')}
+  else if(nama==='rumahsakit'){kotakK(g,100,90,160,160,16,'#fff');kotakK(g,160,115,40,110,4,'#dc2626',0);kotakK(g,125,150,110,40,4,'#dc2626',0);
+    kotakK(g,880,330,330,40,10,'#fff');kotakK(g,900,370,14,80,3,'#94a3b8');kotakK(g,1176,370,14,80,3,'#94a3b8');kotakK(g,1110,295,90,40,16,'#bfdbfe');garis(g,[[860,120],[860,450]],8,'#94a3b8');kotakK(g,838,115,44,70,12,'#dbeafe')}
+  else if(nama==='pantai'){elips(g,1130,110,55,55,'#ffd43b');garis(g,[[130,460],[165,200]],26,'#8d5a3b');[[-110,30],[-70,-55],[25,-70],[110,-10]].forEach(([a,b])=>elips(g,165+a*.7,200+b*.7+Math.sin(t*2+a)*4,75,26,'#2f9e44'))}
+  else if(nama==='desa'){elips(g,200,470,420,190,'#98c379',0);elips(g,1050,480,480,160,'#8ab661',0);[[90,330],[960,300]].forEach(([x,y])=>{kotakK(g,x,y,210,120,4,'#f5e0b7');atap(x,y,210,'#b4532a');kotakK(g,x+80,y+45,50,75,4,'#8d5a3b')});elips(g,1180,100,45,45,'#ffd43b')}
+  else if(nama==='masjid'){kotakK(g,390,220,500,230,6,'#f8fafc');elips(g,640,220,150,130,'#2a9d8f');g.fillStyle='#f8fafc';g.fillRect(393,220,494,110);garis(g,[[640,90],[640,45]],7,'#eab308');elips(g,640,40,14,14,'#eab308',0);
+    [300,930].forEach(x=>{kotakK(g,x,120,50,330,6,'#f8fafc');elips(g,x+25,115,34,40,'#2a9d8f')});[470,610,750].forEach(x=>kotakK(g,x,330,60,120,30,'#2a9d8f'))}
+  else{[120,220,320].forEach((y,i)=>{[60,900].forEach(x=>{for(let k=0;k<6;k++)kotakK(g,x+k*52,y,38,60,8,['#ef4444','#3b82f6','#22c55e','#f59e0b'][(k+i)%4],3);kotakK(g,x-10,y+60,330,14,3,'#8d5a3b',3)})});kotakK(g,500,60,280,80,12,'#dc2626');g.fillStyle='#fff';g.font='bold 48px system-ui';g.textAlign='center';g.fillText('TOKO',640,117)}
+  return true;
+}
 function latarK(g,nama,t){
+  if(latarTambahan(g,nama,t))return;
   const W0={kantor:['#f7e7ce','#d9a878'],rumah:['#fde2e4','#b98b73'],taman:['#bfe6f5','#86c06c'],kelas:['#e8f0d8','#c79a6b'],kafe:['#e9d5c0','#8d6248'],malam:['#2d3561','#4a3f55']}[nama]||['#f7e7ce','#d9a878'];
   g.fillStyle=W0[0];g.fillRect(0,0,W,H);g.fillStyle=W0[1];g.fillRect(0,450,W,H-450);
   const awan=(x,y)=>[[0,0,45],[35,-12,35],[65,4,30]].forEach(([a,b,r])=>elips(g,x+a,y+b,r,r*.6,'#fff',0));
