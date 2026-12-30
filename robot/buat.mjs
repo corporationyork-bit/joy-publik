@@ -5,6 +5,8 @@ import fs from 'node:fs';
 
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) throw Error('Secret GEMINI_API_KEY belum diisi');
+const CF_ID = process.env.CF_ACCOUNT_ID, CF_TOKEN = process.env.CF_API_TOKEN;
+if (!CF_ID || !CF_TOKEN) throw Error('Secret CF_ACCOUNT_ID / CF_API_TOKEN belum diisi');
 const JUMLAH = Math.min(5, Math.max(1, +process.env.JUMLAH || 1));
 
 const server = http.createServer((q, r) => {
@@ -23,6 +25,26 @@ await context.addInitScript(([key, riwayat]) => {
   localStorage.setItem('mv_riwayat_topik', riwayat);
 }, [KEY, riwayat]);
 if (process.env.UJI) await (await import('./uji-mock.mjs')).default(context);
+
+// Gambar dibuat oleh Cloudflare Workers AI (menggantikan Pollinations)
+await context.route(/image\.pollinations\.ai\/prompt\//, async route => {
+  const u = new URL(route.request().url());
+  const prompt = decodeURIComponent(u.pathname.split('/prompt/')[1]).slice(0, 2000);
+  try {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ID.trim()}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${CF_TOKEN.trim()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ prompt, steps: 4, seed: +u.searchParams.get('seed') || 1 }),
+      signal: AbortSignal.timeout(60000),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.result?.image) throw Error(`${res.status} ${JSON.stringify(j.errors || j).slice(0, 300)}`);
+    await route.fulfill({ contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: Buffer.from(j.result.image, 'base64') });
+  } catch (e) {
+    console.log('Gambar Cloudflare gagal:', e.message);
+    await route.abort();
+  }
+});
 
 const page = await context.newPage();
 page.on('pageerror', e => console.log('Error halaman:', e.message));
