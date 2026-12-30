@@ -584,7 +584,7 @@ async function buat(opts={}){
 
     let simpan=get('mv_draf',null);
     if(simpan?.kunci!==kunciDraf){
-      const format=`Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas"}]}]}. Adegan digambar sebagai animasi kartun: isi 1-3 tokoh per adegan, pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
+      const format=`Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
       let prompt,web=true;
       if(kat==='drama'){
         say('1/4 Mengarang cerita...',10);
@@ -810,9 +810,18 @@ function frameKartun(g,sc,i,t){
   const p=Math.min(1,t/sc.dur),z=1+.08*(i%2?1-p:p);
   g.translate(W/2,H*.55);g.scale(z,z);g.translate(-W/2,-H*.55);
   latarK(g,sc.latar,t);
-  const T=sc.cast,n=T.length,pos=n===1?[640]:n===2?[390,890]:[260,640,1020];
+  const paruh=t>sc.dur*.5,T=sc.cast.map(o=>({...o,aksi:paruh&&o.lalu?o.lalu:o.aksi})),n=T.length,pos=n===2?[390,890]:n===3?[260,640,1020]:n<=5?Array.from({length:n},(_,j)=>150+j*980/(n-1)):Array.from({length:n},(_,j)=>{const d=Math.ceil(n/2),depan=j<d,m=depan?d:n-d,k=depan?j:j-d;return (depan?150:300)+(m>1?k*(depan?980:680)/(m-1):(depan?490:340))}),
+    dua=n>5,depanN=Math.ceil(n/2);
   const bicara=T.findIndex(o=>o.aksi==='bicara'||o.aksi==='tunjuk');
-  T.forEach((o,j)=>orangK(g,pos[j],455,o.anak?.82:1,{...o,ngomong:j===bicara&&t<sc.dur*.7},t,pos[j]>640?-1:1));
+  const urut=T.map((o,j)=>j).sort((a,b)=>(dua&&a<depanN)-(dua&&b<depanN)),px=bicara<0?640:pos[bicara];
+  urut.forEach(j=>{const o=T[j],belakang=dua&&j>=depanN,sk=(n<=3?1:n<=5?.72:belakang?.55:.7)*(o.anak?.82:1),hadap=j===bicara?(pos[j]>640?-1:1):(pos[j]>px?-1:1);
+    orangK(g,pos[j],belakang?300:n<=3?455:470,sk,{...o,ngomong:j===bicara&&t<sc.dur*.95},t,hadap)});
+  if(n<=3&&['kantor','kelas','kafe'].includes(sc.latar)&&sc.cast[0].aksi!=='jalan'){
+    const x=pos[0];
+    [-190,160].forEach(a=>kotakK(g,x+a,425,30,120,6,'#8d5a3b'));
+    kotakK(g,x-215,400,430,35,10,'#8d5a3b');
+    if(sc.latar==='kafe'){kotakK(g,x+80,350,50,50,8,'#fff')}else kotakK(g,x+50,318,140,85,8,'#8894aa');
+  }
   if(T.some(o=>o.aksi==='bingung'||o.aksi==='pikir')){
     g.font='bold 70px system-ui';g.textAlign='center';g.fillStyle='#d9480f';
     const j=T.findIndex(o=>o.aksi==='bingung'||o.aksi==='pikir');
@@ -826,11 +835,16 @@ function susunKartun(A,daftar){
   const semua=[...daftar];
   A.forEach((a,i)=>{
     const isi=Array.isArray(a.tokoh)&&a.tokoh.length?a.tokoh:[{nama:semua[0]?.nama||'Kamu',aksi:['bicara','bingung','pikir','napas','senang'][i%5]}];
-    a.cast=isi.slice(0,3).map(x=>{
+    if(isi.length<2){
+      const teman=semua.find(d=>d.nama!==isi[0].nama)||{nama:'Teman'};
+      isi.push({nama:teman.nama,aksi:i%3?'bicara':'tunjuk',lalu:'diam'});
+      if(isi[0].aksi==='bicara'||isi[0].aksi==='tunjuk')isi[1].aksi='diam',isi[1].lalu='bicara';
+    }
+    a.cast=isi.slice(0,8).map(x=>{
       let k=semua.findIndex(d=>d.nama===x.nama);
       if(k<0){semua.push({nama:x.nama});k=semua.length-1}
       const d=semua[k];
-      return{aksi:x.aksi||'diam',wanita:d.gender?d.gender==='wanita':k%2===0,anak:d.umur==='anak',tua:d.umur==='tua',baju:BAJU[k%BAJU.length],rambut:RAMBUT[k%RAMBUT.length]};
+      return{aksi:x.aksi||'diam',lalu:x.lalu,wanita:d.gender?d.gender==='wanita':k%2===0,anak:d.umur==='anak',tua:d.umur==='tua',baju:BAJU[k%BAJU.length],rambut:RAMBUT[k%RAMBUT.length]};
     });
   });
 }
