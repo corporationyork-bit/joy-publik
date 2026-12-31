@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jkm-joy-publik-v5';
+const CACHE_NAME = 'jkm-joy-publik-v6';
 const ASSETS = [
   './',
   './index.html',
