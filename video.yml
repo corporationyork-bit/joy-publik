@@ -5,8 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       jumlah:
-        description: Jumlah video (1-5)
-        default: '1'
+        description: Jumlah video (3-5)
+        type: choice
+        options:
+          - '3'
+          - '4'
+          - '5'
+        default: '3'
 jobs:
   video:
     runs-on: windows-latest   # Chrome di Windows mendukung MP4 (H.264 + AAC)
@@ -27,7 +32,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          JUMLAH: ${{ inputs.jumlah || '1' }}
+          JUMLAH: ${{ inputs.jumlah || '3' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

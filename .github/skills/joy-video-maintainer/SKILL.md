@@ -26,7 +26,8 @@ Use this skill when modifying the automated video generator or its deployment.
 ## Workflow changes
 
 - Keep `GEMINI_API_KEY`, `CF_ACCOUNT_ID`, and `CF_API_TOKEN` in GitHub Actions secrets.
-- Keep generation count between 1 and 5.
+- The scheduled workflow generates 3 videos; manual runs offer 3, 4, or 5 videos.
+- Keep generation count capped at 5 in the runner script.
 - Preserve history through `riwayat.json`; cache keys must use a unique run key with a stable restore prefix.
 - Upload generated files only from `hasil/` and use `if-no-files-found: ignore`.
 - Prefer Playwright from the checked-in workflow, and keep browser automation headless.
