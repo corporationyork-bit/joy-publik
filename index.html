@@ -138,12 +138,12 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
     <div class="card m"><label class="sw"><b>Produksi otomatis</b><input type="checkbox"><i></i></label><div class="isi">
 <label class="s" hidden>Tema<select id="cTema"><option value="psiko">Psikologi (5 video)</option><option value="drama">Drama (3 episode)</option><option value="campur">Campur (4 psikologi + 1 drama)</option><option value="request">Request (antrean ide)</option></select></label>
-<label class="s" hidden>Gaya video<select id="cGaya"><option value="jkm">Seperti JKM</option><option value="gerak">JKM bergerak</option><option value="sinema">Sinematik (rekomendasi)</option><option value="drama">Drama China anime</option></select></label>
+<label class="s">Preset gaya video<select id="cGaya"><option value="preset-01">01 — High-impact action</option><option value="preset-02">02 — Editorial cutout</option><option value="preset-03">03 — Darkmode shortform</option><option value="preset-04">04 — Cinematic dualtone (rekomendasi)</option><option value="preset-05">05 — Warm pastel romance</option><option value="preset-06">06 — Ambient sepia loop</option></select></label>
 <label class="s" hidden>Adegan<select id="cAdegan"><option>11</option><option>15</option><option>20</option><option>25</option><option value="0">Request jumlah</option></select></label>
 <input hidden id="cCustom" type="number" min="11" max="30" placeholder="Jumlah adegan (11-30)">
 <label class="s">Mesin<select><option>Gratis</option><option disabled>Premium (belum tersambung)</option></select></label>
 <label class="s">Narator<select id="suaraNar"><option value="Aoede">Wanita lembut</option><option value="Kore">Wanita tegas</option><option value="Charon">Pria tenang</option><option value="Puck">Pria ceria</option></select></label>
-<p class="s">Tema, gaya, dan adegan berlaku untuk produksi otomatis besok. Tombol buat manual langsung memakai pilihan terbaru.</p></div></div>
+<p class="s">Preset gaya berlaku untuk produksi otomatis besok. Tombol buat manual langsung memakai pilihan terbaru.</p></div></div>
     <div class="card m"><label class="sw"><b>Kontrol otomatis 05:00 &amp; request</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="ruleInfo"></p><button class="w" id="overrideReq">Buka kunci request hari ini</button></div></div>
     <div class="card m"><label class="sw"><b>Akun &amp; PIN darurat</b><input type="checkbox"><i></i></label><div class="isi"><p class="s" id="akunInfo">Status akun: belum dicek</p><button class="r" id="logoutBtn" type="button">Keluar akun</button><input id="p1" type="password" inputmode="numeric" placeholder="PIN darurat baru (min. 6 angka)"><input id="p2" type="password" inputmode="numeric" placeholder="Ulangi PIN darurat baru"><button id="gantiPin">Simpan PIN darurat</button></div></div>
     <div class="card m"><label class="sw"><b>API key</b><input type="checkbox"><i></i></label><div class="isi"><select id="jenis"><option>Gemini</option><option>Groq</option><option>Hugging Face</option><option>OpenRouter</option><option>Lainnya</option></select><input id="label" placeholder="Nama (opsional)"><input id="key" type="password" placeholder="Tempel API key"><button id="tambah">Simpan &amp; periksa</button><div id="keys"></div><p class="s">Rotasi otomatis A → B → C tanpa menurunkan kualitas. Kuota harian reset otomatis besok.</p></div></div>
@@ -587,8 +587,8 @@ async function buat(opts={}){
   const isAuto=Boolean(opts.auto);
   if(!kunciGemini())return say('Belum ada key Gemini yang aktif. Isi di Peraturan > API key.');
   const reqTeks=(opts.topik??$('#topik').value).trim();
-  const C=cfg(),kat=opts.kat||'drama';
-  const gaya=kat==='drama'&&C.gaya==='lama'?'drama':C.gaya;
+  const C=opts.config?normalisasiCfg(opts.config):cfg(isAuto),kat=opts.kat||'drama';
+  const gaya=gayaValid(C.gaya),preset=GAYA_EDITING[gaya];
   if(!isAuto&&!reqTeks)return say('Masukkan topik request terlebih dahulu.');
 
   busy=true;updateIndikator247();await syncRequestLock();
@@ -607,7 +607,7 @@ async function buat(opts={}){
     let simpan=get('mv_draf',null);
     if(simpan?.kunci!==kunciDraf){
       const penokohanUtama='Peran utama: Ade Kurnia Sandy, pria dewasa Indonesia berkacamata, bertopi merah marun, berkaus kemeja floral putih-merah marun, celana krem, senyum hangat, dan ekspresi empatik. Masukkan Ade sebagai karakter pertama dan pastikan ia muncul di setiap adegan sebagai tokoh utama konsisten; jangan mengganti wajah, usia, pakaian, atau identitasnya tanpa instruksi.';
-      const format=`${penokohanUtama} Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
+      const format=`${penokohanUtama} Terapkan arahan visual preset editing "${preset.nama}": ${preset.visual}. Pertahankan Ade sebagai tokoh utama dan pastikan gaya visual konsisten antaradegan. Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
       let prompt,web=true;
       if(kat==='drama'){
         say('1/4 Mengarang cerita...',10);
@@ -654,7 +654,8 @@ async function buat(opts={}){
     say('4/4 Menyusun video. Biarkan halaman terbuka.',60);
     const c=document.createElement('canvas');c.width=W;c.height=H;$('#live').replaceChildren(c);
     const g=c.getContext('2d');
-    frameKartun(g,A[0],0,Math.min(2,A[0].dur));
+    frameKartun(g,A[0],0,Math.min(2,A[0].dur),gaya);
+    terapkanPreset(g,gaya);
     g.fillStyle='rgba(0,0,0,.32)';g.fillRect(0,0,W,H);
     kotak(g,140,210,1000,300,30,'#fde047');
     tulis(g,String(n.thumbnail||n.judul||topik).toUpperCase(),330,76,'#172033',940);
@@ -707,9 +708,25 @@ async function buat(opts={}){
   }
 }
 
-const AWAL={tema:'drama',gaya:'drama',adegan:25};
-function cfgData(){const c=get('mv_cfg',{kini:AWAL,baru:AWAL,tgl:''});if(c.tgl!==tglLokal())c.kini=c.baru;return c}
-function cfg(){return{tema:'drama',gaya:'drama',adegan:25}}
+const GAYA_EDITING={
+  'preset-01':{nama:'High-impact action',visual:'high-impact action editing, strong teal against red-orange contrast, energetic impact zooms, dynamic framing and punchy transitions',kiri:'#007c83',kanan:'#ed4b32',alpha:.2,zoom:.14,captionBg:'#ed4b32',captionText:'#fff'},
+  'preset-02':{nama:'Editorial cutout',visual:'warm muted editorial cutout illustration, clean layered composition, subtle puppet-like motion and calm editorial pacing',kiri:'#9c765b',kanan:'#e6c8a4',alpha:.17,zoom:.045,captionBg:'rgba(250,244,232,.9)',captionText:'#3c342e'},
+  'preset-03':{nama:'Darkmode shortform',visual:'warm dark-mode short-form video, dark background, bold high-contrast caption-led composition and clear visual beats',kiri:'#15172b',kanan:'#623a50',alpha:.32,zoom:.06,captionBg:'#f4c95d',captionText:'#171827'},
+  'preset-04':{nama:'Cinematic dualtone',visual:'cinematic blue-cool versus amber dual-tone lighting, emotional composition, soft bloom, subtle film grain and dramatic pacing',kiri:'#244e86',kanan:'#e69a43',alpha:.2,zoom:.08,captionBg:'rgba(20,29,48,.82)',captionText:'#fff1cf'},
+  'preset-05':{nama:'Warm pastel romance',visual:'warm pastel romance palette, soft bloom, gentle gestures, delicate highlights and slow flowing transitions',kiri:'#efb8b0',kanan:'#f3d9a5',alpha:.18,zoom:.025,captionBg:'rgba(255,248,239,.9)',captionText:'#57404a'},
+  'preset-06':{nama:'Ambient sepia loop',visual:'pale earthy sepia ambient style, soft environmental details, long calm shots, seamless looping motion and restrained contrast',kiri:'#9a8058',kanan:'#d9c49a',alpha:.27,zoom:.012,captionBg:'rgba(68,56,40,.78)',captionText:'#fff4d6'}
+};
+const GAYA_LAMA={jkm:'preset-02',gerak:'preset-01',sinema:'preset-04',drama:'preset-04',lama:'preset-04'};
+const gayaValid=g=>GAYA_EDITING[g]?g:GAYA_LAMA[g]||'preset-04';
+const AWAL={tema:'drama',gaya:'preset-04',adegan:25};
+function normalisasiCfg(c={}){return{...AWAL,...c,gaya:gayaValid(c.gaya)}}
+function cfgData(){
+  let c=get('mv_cfg',{kini:AWAL,baru:AWAL,tgl:''});
+  c={...c,kini:normalisasiCfg(c.kini),baru:normalisasiCfg(c.baru)};
+  if(c.tgl!==tglLokal()){c.kini=c.baru;c.tgl=tglLokal();simpanLS('mv_cfg',c)}
+  return c;
+}
+function cfg(auto=false){const c=cfgData();return auto?c.kini:c.baru}
 const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
 async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
   const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
@@ -868,9 +885,11 @@ function latarK(g,nama,t){
   else{elips(g,1130,130,55,55,nama==='malam'?'#e5e7eb':'#fff');garis(g,[[1130,130],[1130+35*Math.sin(t),130-35*Math.cos(t)]],5,TINTA)}
 }
 
-function frameKartun(g,sc,i,t){
+function frameKartun(g,sc,i,t,gaya='preset-04'){
   g.save();
-  const p=Math.min(1,t/sc.dur),z=1+.08*(i%2?1-p:p);
+  const p=Math.min(1,t/sc.dur),preset=GAYA_EDITING[gaya]||GAYA_EDITING['preset-04'];
+  let z=1+preset.zoom*(i%2?1-p:p);
+  if(gaya==='preset-01')z+=.018*Math.sin(t*8);
   g.translate(W/2,H*.55);g.scale(z,z);g.translate(-W/2,-H*.55);
   latarK(g,sc.latar,t);
   const paruh=t>sc.dur*.5,T=sc.cast.map(o=>({...o,aksi:paruh&&o.lalu?o.lalu:o.aksi})),n=T.length,lead=T.findIndex(o=>o.ade),pos=n===2?[390,890]:n===3?[260,640,1020]:n<=5?Array.from({length:n},(_,j)=>150+j*980/(n-1)):Array.from({length:n},(_,j)=>{const d=Math.ceil(n/2),depan=j<d,m=depan?d:n-d,k=depan?j:j-d;return (depan?150:300)+(m>1?k*(depan?980:680)/(m-1):(depan?490:340))}),
@@ -917,24 +936,33 @@ function susunKartun(A,daftar){
   });
 }
 
-function frameGambar(g,sc,i,t){
+function terapkanPreset(g,gaya){
+  const preset=GAYA_EDITING[gaya]||GAYA_EDITING['preset-04'];
+  const tone=g.createLinearGradient(0,0,W,H);
+  tone.addColorStop(0,preset.kiri);tone.addColorStop(1,preset.kanan);
+  g.save();g.globalAlpha=preset.alpha;g.fillStyle=tone;g.fillRect(0,0,W,H);g.restore();
+}
+
+function frameGambar(g,sc,i,t,gaya='preset-04'){
   const p=Math.min(1,t/sc.dur);
   g.imageSmoothingQuality='high';
-  frameKartun(g,sc,i,t);
+  const preset=GAYA_EDITING[gaya]||GAYA_EDITING['preset-04'];
+  frameKartun(g,sc,i,t,gaya);
+  terapkanPreset(g,gaya);
   const semua=String(sc.narasi||'').trim().split(/\s+/),bagi=Math.max(1,Math.ceil(semua.length/12)),n=Math.ceil(semua.length/bagi),ke=Math.min(bagi-1,Math.floor(p*bagi));
   g.font='bold 38px system-ui,sans-serif';g.textAlign='center';
   const baris=[];let l='';
   semua.slice(ke*n,(ke+1)*n).forEach(k=>{if(l&&g.measureText(l+' '+k).width>960){baris.push(l);l=k}else l+=(l?' ':'')+k});
   baris.push(l);
   const tinggi=baris.length*50+34,atas=H-36-tinggi,lebar=Math.max(...baris.map(x=>g.measureText(x).width))+64;
-  kotak(g,(W-lebar)/2,atas,lebar,tinggi,20,'rgba(0,0,0,.68)');
-  g.fillStyle='#fff';baris.forEach((x,j)=>g.fillText(x,W/2,atas+49+j*50));
+  kotak(g,(W-lebar)/2,atas,lebar,tinggi,20,preset.captionBg);
+  g.fillStyle=preset.captionText;baris.forEach((x,j)=>g.fillText(x,W/2,atas+49+j*50));
   if(i&&t<.3){g.globalAlpha=1-t/.3;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}
 }
 const statSlot=()=>{const x=get('mv_slot',null);return x&&x.tgl===tglLokal()?x:{tgl:tglLokal(),s:{}}};
 function setSlot(slot,st,msg=''){const x=statSlot();x.s[slot]={st,msg};simpanLS('mv_slot',x);renderPapan()}
 async function renderPapan(){
-  const all=await getAllVideos(),x=statSlot(),box=$('#papan'),R=RENCANA[cfg().tema];box.innerHTML='';let jadi=0;
+  const all=await getAllVideos(),x=statSlot(),box=$('#papan'),R=RENCANA[cfg(true).tema];box.innerHTML='';let jadi=0;
   R.forEach((kat,i)=>{
     const slot=JADWAL_SLOT[i],v=all.find(a=>a.tanggalJadwal===x.tgl&&a.jadwalSlot===slot),c=x.s[slot]||{};
     const ok=v||c.st==='jadi';if(ok)jadi++;
@@ -947,17 +975,17 @@ async function jalankanPaketOtomatis05(manual){
   manual=manual===true;
   if(busy||batchRunning||!keyGeminiBisa().length)return manual&&say('Mesin sibuk atau key Gemini belum aktif.');
   if(!manual&&new Date().toTimeString().slice(0,5)<JAM_MULAI_AUTO)return;
-  const x=statSlot();
+  const x=statSlot(),aturan=cfg(!manual),rencana=RENCANA[aturan.tema];
   if(!manual&&Object.values(x.s).some(c=>c.st==='gagal'))return;
   batchRunning=true;
   try{
     const all=await getAllVideos();
-    for(const[i,jenis]of RENCANA[cfg().tema].entries()){
+    for(const[i,jenis]of rencana.entries()){
       const slot=JADWAL_SLOT[i];
       if(x.s[slot]?.st==='jadi'||all.some(v=>v.tanggalJadwal===x.tgl&&v.jadwalSlot===slot))continue;
       const ide=jenis==='req'?get('mv_ide',[])[0]:null;
       setSlot(slot,'proses');
-      const ok=await buat({auto:true,slot,kat:ide?.kat||(jenis==='drama'?'drama':'psiko'),topik:ide?.t});
+      const ok=await buat({auto:true,slot,config:aturan,kat:ide?.kat||(jenis==='drama'?'drama':'psiko'),topik:ide?.t});
       setSlot(slot,ok?'jadi':'gagal',ok?'':$('#status').textContent);
       if(!ok)break;
       if(ide)hapusIde(ide.id);

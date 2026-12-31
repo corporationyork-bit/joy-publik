@@ -10,3 +10,4 @@
 - Aplikasi ini menggunakan model **BYOK (Bring Your Own Key)** untuk API key.
 - Data sensitif usaha (NPWP, rekening bank, dan tautan pembayaran) tidak dipublikasikan di repositori ini.
 - Video otomasi memakai **Ade Kurnia Sandy** sebagai peran utama konsisten dengan profil visual: pria dewasa Indonesia berkacamata, topi merah marun, kemeja floral putih-merah marun, dan celana krem.
+- Preset gaya video dapat dipilih di **Peraturan → Produksi otomatis**. Pilihan tersimpan untuk produksi otomatis hari berikutnya; produksi manual memakai pilihan terbaru. Default-nya preset **04 — Cinematic Dualtone**.
