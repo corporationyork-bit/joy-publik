@@ -775,13 +775,22 @@ function garis(g,pts,w,c){g.lineCap='round';g.lineJoin='round';g.beginPath();pts
 function lengan(g,pts,w,c){garis(g,pts,w+8,TINTA);garis(g,pts,w,c)}
 
 function orangK(g,x,y,sk,o,t,hadap){
-  const {wanita,tua,aksi,baju}=o,rambut=tua?'#c9c9d1':o.rambut;
+  const {wanita,tua,aksi,baju,ade}=o,rambut=tua?'#c9c9d1':o.rambut;
   const n=Math.sin(t*2.5+x)*3,jalan=aksi==='jalan'&&t<1.8,step=jalan?Math.sin(t*9)*28:0;
   g.save();g.translate(x,y);g.scale(sk,sk);
   if(jalan)g.translate(-hadap*(1-t/1.8)*420,0);
   if(wanita)elips(g,0,-270+n,100,108,rambut);
-  [-1,1].forEach(s=>{lengan(g,[[s*30,-60],[s*32+s*step,75]],30,'#3b3f5c');elips(g,s*38+s*step,85,30,16,TINTA,0)});
+  const celana=ade?'#e9dec6':'#3b3f5c';
+  [-1,1].forEach(s=>{lengan(g,[[s*30,-60],[s*32+s*step,75]],30,celana);elips(g,s*38+s*step,85,30,16,TINTA,0)});
   kotakK(g,-72,-185+n,144,140,40,baju);
+  if(ade){
+    for(let j=0;j<6;j++){
+      const fx=j%2?-42:42,fy=-158+n+Math.floor(j/2)*38;
+      elips(g,fx,fy,8,12,j%3?'#922b3e':'#d29a59',0);
+      garis(g,[[fx-5,fy],[fx+5,fy]],2,'#f8eee2');
+    }
+    for(let j=0;j<3;j++)elips(g,0,-160+n+j*28,3,3,'#7b2638',0);
+  }
   g.beginPath();g.moveTo(-30,-183+n);g.lineTo(0,-140+n);g.lineTo(30,-183+n);g.closePath();g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle=TINTA;g.stroke();
   const diam=s=>[s*92,-105,s*88,-40];
   let kiri=diam(-1),kanan=diam(1);
@@ -797,6 +806,12 @@ function orangK(g,x,y,sk,o,t,hadap){
   const h=-262+n+(aksi==='sedih'?12:0);
   elips(g,0,h,82,84,'#f9d2ae');
   g.beginPath();g.ellipse(0,h-26,86,66,0,Math.PI,2*Math.PI);g.closePath();g.fillStyle=rambut;g.fill();g.lineWidth=4;g.stroke();
+  if(ade){
+    elips(g,0,h-79,92,15,'#812b3d');
+    kotakK(g,-67,h-131,134,48,18,'#a83c50');
+    [-1,1].forEach(s=>{g.beginPath();g.arc(s*30,h+4,20,0,Math.PI*2);g.lineWidth=5;g.strokeStyle='#252b35';g.stroke()});
+    garis(g,[[-10,h+4],[10,h+4]],5,'#252b35');
+  }
   const kedip=(t+x/300)%2.3<.11,tutupMata=aksi==='senang'||(aksi==='napas'&&Math.cos(t*2.2)<0);
   const alis={bingung:10,sedih:12,pikir:6,tunjuk:-5,senang:2}[aksi]||0;
   [-1,1].forEach(s=>{
@@ -858,11 +873,14 @@ function frameKartun(g,sc,i,t){
   const p=Math.min(1,t/sc.dur),z=1+.08*(i%2?1-p:p);
   g.translate(W/2,H*.55);g.scale(z,z);g.translate(-W/2,-H*.55);
   latarK(g,sc.latar,t);
-  const paruh=t>sc.dur*.5,T=sc.cast.map(o=>({...o,aksi:paruh&&o.lalu?o.lalu:o.aksi})),n=T.length,pos=n===2?[390,890]:n===3?[260,640,1020]:n<=5?Array.from({length:n},(_,j)=>150+j*980/(n-1)):Array.from({length:n},(_,j)=>{const d=Math.ceil(n/2),depan=j<d,m=depan?d:n-d,k=depan?j:j-d;return (depan?150:300)+(m>1?k*(depan?980:680)/(m-1):(depan?490:340))}),
+  const paruh=t>sc.dur*.5,T=sc.cast.map(o=>({...o,aksi:paruh&&o.lalu?o.lalu:o.aksi})),n=T.length,lead=T.findIndex(o=>o.ade),pos=n===2?[390,890]:n===3?[260,640,1020]:n<=5?Array.from({length:n},(_,j)=>150+j*980/(n-1)):Array.from({length:n},(_,j)=>{const d=Math.ceil(n/2),depan=j<d,m=depan?d:n-d,k=depan?j:j-d;return (depan?150:300)+(m>1?k*(depan?980:680)/(m-1):(depan?490:340))}),
     dua=n>5,depanN=Math.ceil(n/2);
+  if(lead>=0)pos[lead]=640;
+  const lain=pos.map((_,j)=>j).filter(j=>j!==lead);
+  lain.forEach((j,k)=>{if(lead>=0&&pos[j]===640)pos[j]=k%2===0?330:950});
   const bicara=T.findIndex(o=>o.aksi==='bicara'||o.aksi==='tunjuk');
   const urut=T.map((o,j)=>j).sort((a,b)=>(dua&&a<depanN)-(dua&&b<depanN)),px=bicara<0?640:pos[bicara];
-  urut.forEach(j=>{const o=T[j],belakang=dua&&j>=depanN,sk=(n<=3?1:n<=5?.72:belakang?.55:.7)*(o.anak?.82:1),hadap=j===bicara?(pos[j]>640?-1:1):(pos[j]>px?-1:1);
+  urut.forEach(j=>{const o=T[j],belakang=dua&&j>=depanN,sk=(o.ade?1.08:n<=3?1:n<=5?.72:belakang?.55:.7)*(o.anak?.82:1),hadap=j===bicara?(pos[j]>640?-1:1):(pos[j]>px?-1:1);
     orangK(g,pos[j],belakang?300:n<=3?455:470,sk,{...o,ngomong:j===bicara&&t<sc.dur*.95},t,hadap)});
   if(n<=3&&['kantor','kelas','kafe'].includes(sc.latar)&&sc.cast[0].aksi!=='jalan'){
     const x=pos[0];
@@ -894,7 +912,7 @@ function susunKartun(A,daftar){
       let k=semua.findIndex(d=>d.nama===x.nama);
       if(k<0){semua.push({nama:x.nama});k=semua.length-1}
       const d=semua[k];
-      return{aksi:x.aksi||'diam',lalu:x.lalu,wanita:d.gender?d.gender==='wanita':k%2===0,anak:d.umur==='anak',tua:d.umur==='tua',baju:BAJU[k%BAJU.length],rambut:RAMBUT[k%RAMBUT.length]};
+      return{nama:d.nama,ade:d.nama==='Ade Kurnia Sandy',aksi:x.aksi||'diam',lalu:x.lalu,wanita:d.gender?d.gender==='wanita':k%2===0,anak:d.umur==='anak',tua:d.umur==='tua',baju:d.nama==='Ade Kurnia Sandy'?'#f7f1e6':BAJU[k%BAJU.length],rambut:RAMBUT[k%RAMBUT.length]};
     });
   });
 }
