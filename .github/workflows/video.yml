@@ -20,8 +20,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: riwayat.json
-          key: riwayat-${{ github.run_id }}
-          restore-keys: riwayat-
+          key: riwayat-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: riwayat-${{ runner.os }}-
       - run: node robot/buat.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

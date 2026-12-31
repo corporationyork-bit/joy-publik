@@ -382,7 +382,11 @@ function karakter(g,e,a,t,mulut){
   const sedih=/sedih|stres|lelah|marah/.test(e),senang=/senang|semangat|bangga|tenang/.test(e);
   const x=360+Math.sin(t*.8)*8,y=640+Math.sin(t*2)*5;
   garis(g,[[x-45,y+240],[x-60,y+370]],'#334155',42);garis(g,[[x+45,y+240],[x+60,y+370]],'#334155',42);
-  kotak(g,x-100,y+60,200,200,60,'#3b82f6');
+  kotak(g,x-100,y+60,200,200,60,'#f7f3e8');
+  kotak(g,x-100,y+150,200,110,48,'#8f1d2c');
+  for(let j=0;j<5;j++){
+    bulat(g,x-72+(j%3)*72,y+82+Math.floor(j/3)*68,12,j%2?'#b83a4a':'#d69a3a');
+  }
   const lambai=Math.sin(t*5)*18;
   const L={rayakan:[[-170,20],[-190,-90+lambai]],tunjuk:[[-150,170],[-120,240]],pikir:[[-150,180],[-120,240]],kerja:[[-140,190],[-55,215+lambai/3]],lelah:[[-125,190],[-120,280]]};
   const R={rayakan:[[170,20],[190,-90-lambai]],tunjuk:[[170,80],[240,10+lambai/2]],pikir:[[140,160],[50,55]],kerja:[[140,190],[55,215-lambai/3]],lelah:[[125,190],[120,280]]};
@@ -392,6 +396,13 @@ function karakter(g,e,a,t,mulut){
   });
   const hy=y-70+(a=='lelah'?20:0);
   bulat(g,x,hy-18,132,'#3f2a1d');bulat(g,x,hy+8,115,'#f2c29b');
+  kotak(g,x-118,hy-132,236,34,17,'#9f2f3d');
+  kotak(g,x-96,hy-150,192,42,21,'#b64a55');
+  [-42,42].forEach(d=>{
+    g.strokeStyle='#263244';g.lineWidth=7;
+    g.beginPath();g.arc(x+d,hy,24,0,Math.PI*2);g.stroke();
+  });
+  garis(g,[[x-18,hy],[x+18,hy]],'#263244',7);
   const kedip=t%3.5<.12;
   [-42,42].forEach(d=>{
     kedip?garis(g,[[x+d-12,hy],[x+d+12,hy]],'#222',6):bulat(g,x+d,hy,e=='kaget'?18:12,'#222');
@@ -595,7 +606,8 @@ async function buat(opts={}){
 
     let simpan=get('mv_draf',null);
     if(simpan?.kunci!==kunciDraf){
-      const format=`Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
+      const penokohanUtama='Peran utama: Ade Kurnia Sandy, pria dewasa Indonesia berkacamata, bertopi merah marun, berkaus kemeja floral putih-merah marun, celana krem, senyum hangat, dan ekspresi empatik. Masukkan Ade sebagai karakter pertama dan pastikan ia muncul di setiap adegan sebagai tokoh utama konsisten; jangan mengganti wajah, usia, pakaian, atau identitasnya tanpa instruksi.';
+      const format=`${penokohanUtama} Buat naskah video bahasa Indonesia tepat ${jml} adegan. Tiap narasi 20-24 kata (total minimal 500 kata supaya video di atas 3 menit), terdiri dari 2 kalimat pendek yang mudah diucapkan. Tiap adegan membawa satu poin penting yang baru, tanpa pengulangan atau kalimat pengisi. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti jenis permintaan, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
       let prompt,web=true;
       if(kat==='drama'){
         say('1/4 Mengarang cerita...',10);
@@ -868,9 +880,11 @@ function frameKartun(g,sc,i,t){
 
 // Ubah data naskah menjadi tokoh yang konsisten dari awal sampai akhir
 function susunKartun(A,daftar){
-  const semua=[...daftar];
+  const rupaAde='pria dewasa Indonesia berkacamata, topi merah marun, kemeja floral putih-merah marun, celana krem';
+  const semua=[{nama:'Ade Kurnia Sandy',gender:'pria',umur:'dewasa',rupa:rupaAde},...daftar.filter(d=>d.nama!== 'Ade Kurnia Sandy')];
   A.forEach((a,i)=>{
     const isi=Array.isArray(a.tokoh)&&a.tokoh.length?a.tokoh:[{nama:semua[0]?.nama||'Kamu',aksi:['bicara','bingung','pikir','napas','senang'][i%5]}];
+    if(!isi.some(x=>x.nama==='Ade Kurnia Sandy'))isi.unshift({nama:'Ade Kurnia Sandy',aksi:['bicara','tunjuk','pikir','senang','diam'][i%5],lalu:'bereaksi'});
     if(isi.length<2){
       const teman=semua.find(d=>d.nama!==isi[0].nama)||{nama:'Teman'};
       isi.push({nama:teman.nama,aksi:i%3?'bicara':'tunjuk',lalu:'diam'});
