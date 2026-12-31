@@ -106,7 +106,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
       <input id="topik" placeholder="Tulis ide drama (mis. dendam keluarga, cinta terlarang, rahasia istana)">
       <button id="go">Buat video drama</button>
       <progress id="bar" max="100" value="0"></progress>
-      <p class="s" id="status">Paket otomatis drama mulai 05:00 dan menghasilkan episode tersambung.</p>
+      <p class="s" id="status">Produksi otomatis mulai pukul 05:00 dan mengikuti tema yang dipilih di Peraturan.</p>
       <div id="live"></div>
     </div>
   </section>
@@ -137,7 +137,8 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m"><label class="sw"><b>Profil kantor</b><input type="checkbox"><i></i></label><div class="isi"><div class="profil"></div></div></div>
     <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
     <div class="card m"><label class="sw"><b>Produksi otomatis</b><input type="checkbox"><i></i></label><div class="isi">
-<label class="s" hidden>Tema<select id="cTema"><option value="psiko">Psikologi (5 video)</option><option value="drama">Drama (3 episode)</option><option value="campur">Campur (4 psikologi + 1 drama)</option><option value="request">Request (antrean ide)</option></select></label>
+<label class="s">Tema<select id="cTema"><option value="psiko">Psikologi (default)</option><option value="drama">Drama</option><option value="request">Request tema</option></select></label>
+<label class="s" id="requestTemaWrap" hidden>Tema request<textarea id="cRequestTema" rows="2" maxlength="300" placeholder="Contoh: cara mengelola rasa cemas saat memulai usaha"></textarea></label>
 <label class="s">Preset gaya video<select id="cGaya"><option value="preset-01">01 — High-impact action</option><option value="preset-02">02 — Editorial cutout</option><option value="preset-03">03 — Darkmode shortform</option><option value="preset-04">04 — Cinematic dualtone (rekomendasi)</option><option value="preset-05">05 — Warm pastel romance</option><option value="preset-06">06 — Ambient sepia loop</option></select></label>
 <label class="s">Jumlah adegan<select id="cAdegan"><option value="11">11 adegan</option><option value="15">15 adegan</option><option value="20">20 adegan</option><option value="25">25 adegan</option><option value="0">Request jumlah khusus</option></select></label>
 <input hidden id="cCustom" type="number" min="11" max="30" step="1" placeholder="Jumlah khusus (11-30)">
@@ -543,7 +544,7 @@ async function syncRequestLock(){
   const terkunci=batchRunning&&!override;
   $('#topik').disabled=$('#go').disabled=terkunci||busy;
   if($('#ruleInfo')){
-    $('#ruleInfo').textContent=`Tanggal: ${today} • Slot hari ini: ${slotHari}/5 • Status request: ${terkunci?'TERKUNCI (menunggu produksi otomatis selesai)':'TERBUKA'}`;
+    $('#ruleInfo').textContent=`Tanggal: ${today} • Slot hari ini: ${slotHari}/${RENCANA[cfg(true).tema].length} • Status request: ${terkunci?'TERKUNCI (menunggu produksi otomatis selesai)':'TERBUKA'}`;
   }
   return {slotHari,terkunci};
 }
@@ -614,9 +615,9 @@ async function buat(opts={}){
         say('1/4 Mengarang cerita...',10);
         const lanjut=seri&&!opts.topik;
         prompt=`Tulis episode ${lanjut?seri.episode+1:1} drama bersambung bergaya drama China kuno/anime: konflik kuat di kalimat pertama, dialog emosional yang dibacakan narator, akhir menggantung. Dialog pendek diawali nama tokoh, diselingi narasi singkat. Field visual harus detail menyebutkan latar tempat, pencahayaan, ekspresi, dan aksi agar konsisten antar adegan. ${lanjut?`Lanjutkan: ${seri.ringkasan}. Tokoh tetap: ${seri.tokoh}. Daftar karakter tetap: ${JSON.stringify(seri.karakter||[])}.`:`Ide: ${opts.topik||reqTeks||'bebas, orisinal'}.`} ${format}`;
-      }else if(!isAuto){
+      }else if(!isAuto||kat==='request'){
         say('1/4 Menyiapkan bahan...',5);
-        const riset=await teks(`Kumpulkan bahan untuk video tentang permintaan ini: "${topik}". Jika menyangkut fakta, sertakan sumber nyata dan jangan mengarang. Jika berupa cerita atau fiksi, susun kerangka ceritanya.`,true);
+        const riset=await teks(`Kumpulkan bahan untuk video sesuai tema/permintaan ini: "${topik}". Jika menyangkut fakta, sertakan sumber nyata dan jangan mengarang. Jika berupa cerita atau fiksi, susun kerangka cerita orisinalnya.`,true);
         web=riset.web;
         prompt=`Permintaan pengguna: "${topik}". Buat video persis sesuai permintaan itu, apa pun jenisnya.\nBahan:\n${riset.t}\n${format}`;
       }else{
@@ -723,16 +724,26 @@ const GAYA_EDITING={
 };
 const GAYA_LAMA={jkm:'preset-02',gerak:'preset-01',sinema:'preset-04',drama:'preset-04',lama:'preset-04'};
 const gayaValid=g=>GAYA_EDITING[g]?g:GAYA_LAMA[g]||'preset-04';
-const AWAL={tema:'drama',gaya:'preset-04',adegan:25,rasio:'16:9'};
-function normalisasiCfg(c={}){return{...AWAL,...c,gaya:gayaValid(c.gaya),rasio:['16:9','9:16'].includes(c.rasio)?c.rasio:'16:9'}}
+const AWAL={tema:'psiko',gaya:'preset-04',adegan:25,rasio:'16:9',requestTema:''};
+function normalisasiCfg(c={}){
+  const tema=['psiko','drama','request'].includes(c.tema)?c.tema:c.tema==='campur'?'psiko':AWAL.tema;
+  return{...AWAL,...c,tema,requestTema:String(c.requestTema||''),gaya:gayaValid(c.gaya),rasio:['16:9','9:16'].includes(c.rasio)?c.rasio:'16:9'};
+}
 function cfgData(){
   let c=get('mv_cfg',{kini:AWAL,baru:AWAL,tgl:''});
   c={...c,kini:normalisasiCfg(c.kini),baru:normalisasiCfg(c.baru)};
+  const migrasiTema=!c.themeVersion;
+  if(migrasiTema){
+    c.kini.tema=AWAL.tema;
+    c.baru.tema=AWAL.tema;
+    c.themeVersion=1;
+  }
   if(c.tgl!==tglLokal()){c.kini=c.baru;c.tgl=tglLokal();simpanLS('mv_cfg',c)}
+  else if(migrasiTema)simpanLS('mv_cfg',c);
   return c;
 }
 function cfg(auto=false){const c=cfgData();return auto?c.kini:c.baru}
-const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
+const RENCANA={psiko:['psiko','psiko','psiko'],drama:['drama','drama','drama'],request:['req','req','req']};
 async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
   const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
   const rupa=gaya==='jkm'||gaya==='gerak'
@@ -993,6 +1004,7 @@ async function jalankanPaketOtomatis05(manual){
   if(busy||batchRunning||!keyGeminiBisa().length)return manual&&say('Mesin sibuk atau key Gemini belum aktif.');
   if(!manual&&new Date().toTimeString().slice(0,5)<JAM_MULAI_AUTO)return;
   const x=statSlot(),aturan=cfg(!manual),rencana=RENCANA[aturan.tema];
+  if(aturan.tema==='request'&&!aturan.requestTema.trim())return say('Isi Tema request di Peraturan > Produksi otomatis sebelum menjalankan paket.');
   if(!manual&&Object.values(x.s).some(c=>c.st==='gagal'))return;
   batchRunning=true;
   try{
@@ -1000,12 +1012,10 @@ async function jalankanPaketOtomatis05(manual){
     for(const[i,jenis]of rencana.entries()){
       const slot=JADWAL_SLOT[i];
       if(x.s[slot]?.st==='jadi'||all.some(v=>v.tanggalJadwal===x.tgl&&v.jadwalSlot===slot))continue;
-      const ide=jenis==='req'?get('mv_ide',[])[0]:null;
       setSlot(slot,'proses');
-      const ok=await buat({auto:true,slot,config:aturan,kat:ide?.kat||(jenis==='drama'?'drama':'psiko'),topik:ide?.t});
+      const ok=await buat({auto:true,slot,config:aturan,kat:jenis==='req'?'request':jenis==='drama'?'drama':'psiko',topik:jenis==='req'?aturan.requestTema:undefined});
       setSlot(slot,ok?'jadi':'gagal',ok?'':$('#status').textContent);
       if(!ok)break;
-      if(ide)hapusIde(ide.id);
     }
   }finally{batchRunning=false;await syncRequestLock();renderJadwalInfo();renderPapan()}
 }
@@ -1024,6 +1034,8 @@ function pasangProduksi(){
   const c=cfgData().baru,isi={cTema:'tema',cGaya:'gaya',cAdegan:'adegan'};
   const custom=$('#cCustom'),baku=[11,15,20,25].includes(+c.adegan);
   for(const[id,k]of Object.entries(isi))if(k!=='adegan')$('#'+id).value=c[k];
+  $('#cRequestTema').value=c.requestTema;
+  $('#requestTemaWrap').hidden=c.tema!=='request';
   $('#cAdegan').value=baku?String(c.adegan):'0';
   $('#cRasio').value=c.rasio;
   custom.value=baku?'':String(c.adegan);
@@ -1031,15 +1043,17 @@ function pasangProduksi(){
   const simpan=()=>{
     if(busy||batchRunning){alert('Tunggu mesin standby.');return pasangProduksi()}
     const d=cfgData(),a=$('#cAdegan').value;custom.hidden=a!=='0';
+    const tema=$('#cTema').value;
+    $('#requestTemaWrap').hidden=tema!=='request';
     let adegan=+a;
     if(a==='0'){
       adegan=Number(custom.value);
       if(!Number.isInteger(adegan)||adegan<11||adegan>30){custom.setCustomValidity('Masukkan jumlah adegan bulat antara 11 sampai 30.');custom.reportValidity();return}
     }
     custom.setCustomValidity('');
-    d.baru={...d.baru,tema:$('#cTema').value,gaya:$('#cGaya').value,adegan,rasio:$('#cRasio').value};d.tgl=tglLokal();simpanLS('mv_cfg',d);
+    d.baru={...d.baru,tema,gaya:$('#cGaya').value,adegan,rasio:$('#cRasio').value,requestTema:$('#cRequestTema').value.trim()};d.themeVersion=1;d.tgl=tglLokal();simpanLS('mv_cfg',d);
   };
-  ['cTema','cGaya','cAdegan','cCustom','cRasio'].forEach(id=>$('#'+id).onchange=simpan);
+  ['cTema','cGaya','cAdegan','cCustom','cRasio','cRequestTema'].forEach(id=>$('#'+id).onchange=simpan);
   $('#suaraNar').value=get('mv_suara','Aoede');$('#suaraNar').onchange=e=>simpanLS('mv_suara',e.target.value);
   $('#lanjut').onclick=()=>jalankanPaketOtomatis05(true);
   $('#ideSimpan').onclick=()=>{const t=$('#ide').value.trim();if(!t)return;simpanLS('mv_ide',[...get('mv_ide',[]),{id:Date.now(),t,kat:$('#ideJenis').value}]);$('#ide').value='';renderIde()};
