@@ -137,7 +137,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m"><label class="sw"><b>Profil kantor</b><input type="checkbox"><i></i></label><div class="isi"><div class="profil"></div></div></div>
     <div class="card m"><label class="sw"><b>Kunci sesi sekarang</b><input type="checkbox"><i></i></label><div class="isi"><p class="s">Sesi tetap bertahan saat refresh. Tekan tombol di bawah jika ingin keluar/mengunci manual.</p><button class="w" id="kunciManual">Keluar &amp; kunci layar</button></div></div>
     <div class="card m"><label class="sw"><b>Produksi otomatis</b><input type="checkbox"><i></i></label><div class="isi">
-<label class="s" hidden>Tema<select id="cTema"><option value="psiko">Psikologi (5 video)</option><option value="drama">Drama (2 episode)</option><option value="campur">Campur (4 psikologi + 1 drama)</option><option value="request">Request (antrean ide)</option></select></label>
+<label class="s" hidden>Tema<select id="cTema"><option value="psiko">Psikologi (5 video)</option><option value="drama">Drama (3 episode)</option><option value="campur">Campur (4 psikologi + 1 drama)</option><option value="request">Request (antrean ide)</option></select></label>
 <label class="s" hidden>Gaya video<select id="cGaya"><option value="jkm">Seperti JKM</option><option value="gerak">JKM bergerak</option><option value="sinema">Sinematik (rekomendasi)</option><option value="drama">Drama China anime</option></select></label>
 <label class="s" hidden>Adegan<select id="cAdegan"><option>11</option><option>15</option><option>20</option><option>25</option><option value="0">Request jumlah</option></select></label>
 <input hidden id="cCustom" type="number" min="11" max="30" placeholder="Jumlah adegan (11-30)">
@@ -710,7 +710,7 @@ async function buat(opts={}){
 const AWAL={tema:'drama',gaya:'drama',adegan:25};
 function cfgData(){const c=get('mv_cfg',{kini:AWAL,baru:AWAL,tgl:''});if(c.tgl!==tglLokal())c.kini=c.baru;return c}
 function cfg(){return{tema:'drama',gaya:'drama',adegan:25}}
-const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
+const RENCANA={psiko:['psiko','psiko','psiko','psiko','psiko'],drama:['drama','drama','drama'],campur:['psiko','psiko','psiko','psiko','drama'],request:['req','req','req','req','req']};
 async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
   const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
   const rupa=gaya==='jkm'||gaya==='gerak'
