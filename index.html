@@ -347,27 +347,6 @@ function suara(text){
     return b;
   }));
 }
-function potong(b,naskah){
-  const d=b.getChannelData(0),L=Math.floor(b.sampleRate/20),N=Math.floor(d.length/L);
-  const E=Array.from({length:N},(_,i)=>{let s=0;for(let k=i*L;k<(i+1)*L;k++)s+=d[k]*d[k];return s});
-  const total=Math.max(1,naskah.join('').length),batas=[0];let kum=0;
-  for(let i=0;i<naskah.length-1;i++){
-    kum+=naskah[i].length;
-    const sisa=total-(kum-naskah[i].length),kira=Math.round(batas[i]+(N-batas[i])*naskah[i].length/Math.max(1,sisa));
-    let pos=kira,min=Infinity;
-    for(let j=Math.max(batas[i]+20,kira-60);j<Math.min(N-6,kira+60);j++){
-      let s=0;for(let k=-3;k<3;k++)s+=E[j+k]||0;
-      if(s<min){min=s;pos=j}
-    }
-    batas.push(pos);
-  }
-  batas.push(N);
-  return naskah.map((_,i)=>{
-    const a=batas[i]*L,z=Math.max(a+L,batas[i+1]*L),x=AC.createBuffer(1,Math.max(1,z-a),b.sampleRate);
-    x.copyToChannel(d.slice(a,Math.min(d.length,z)),0);return x;
-  });
-}
-
 /* ---------- gambar ---------- */
 function bulat(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function kotak(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()}
@@ -651,8 +630,12 @@ async function buat(opts={}){
     try{localStorage.setItem('mv_draf',JSON.stringify(simpan))}catch(e){}
 
     say('3/4 Membaca naskah...',30);
-    const N=A.map(a=>a.narasi);
-    potong(await suara(N.join('\n\n')),N).forEach((b,i)=>{A[i].audio=b;A[i].total=jml;A[i].dur=b.duration+.4});
+    for(const[i,a]of A.entries()){
+      say(`3/4 Membaca adegan ${i+1}/${jml}...`,30+Math.round(29*i/jml));
+      a.audio=await suara(a.narasi);
+      a.total=jml;
+      a.dur=a.audio.duration+.4;
+    }
 
     susunKartun(A,n.karakter||[]);
     say('4/4 Menyusun video. Biarkan halaman terbuka.',60);
