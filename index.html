@@ -590,7 +590,7 @@ async function buat(opts={}){
       const penokohanUtama='Peran utama: Ade Kurnia Sandy, pria dewasa Indonesia berkacamata, bertopi merah marun, berkaus kemeja floral putih-merah marun, celana krem, senyum hangat, dan ekspresi empatik. Masukkan Ade sebagai karakter pertama dan pastikan ia muncul di setiap adegan sebagai tokoh utama konsisten; jangan mengganti wajah, usia, pakaian, atau identitasnya tanpa instruksi.';
       const kataPerAdegan=Math.max(10,Math.ceil(500/jml));
       const arahanTema=kat==='psiko'?'Jadikan tema ini video edukatif psikologi yang empatik, akurat, dan berisi langkah praktis.':kat==='request'?'Ikuti tema dan genre yang diminta pengguna; jangan mengubahnya menjadi drama jika tidak diminta.':'Ikuti tema drama yang diminta pengguna.';
-      const format=`${penokohanUtama} ${arahanTema} Terapkan arahan visual preset editing "${preset.nama}": ${preset.visual}. Format output ${C.rasio}; untuk 9:16, pertahankan adegan utuh di tengah dengan ruang yang nyaman di sekelilingnya. Pertahankan Ade sebagai tokoh utama dan pastikan gaya visual konsisten antaradegan. Buat naskah video bahasa Indonesia tepat ${jml} adegan dengan total sekitar 500 kata (target rata-rata ${kataPerAdegan} kata per adegan; sesuaikan alami agar total minimal 500 kata). Gunakan 2-4 kalimat yang mudah diucapkan per adegan, tanpa pengulangan atau kalimat pengisi. Tiap adegan membawa satu poin penting yang baru. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti tema terpilih, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Adegan digambar sebagai animasi kartun: WAJIB 2 sampai 8 tokoh sesuai cerita (rapat, keluarga, pasar, kelas, pesta dibuat ramai) yang saling berinteraksi di setiap adegan (satu bicara atau menunjuk, yang lain bereaksi lalu berubah ekspresi), pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
+      const format=`${penokohanUtama} ${arahanTema} Terapkan arahan visual preset editing "${preset.nama}": ${preset.visual}. Format output ${C.rasio}; untuk 9:16, pertahankan adegan utuh di tengah dengan ruang yang nyaman di sekelilingnya. Pertahankan Ade sebagai tokoh utama dan pastikan gaya visual konsisten antaradegan. Buat naskah video bahasa Indonesia tepat ${jml} adegan dengan total sekitar 500 kata (target rata-rata ${kataPerAdegan} kata per adegan; sesuaikan alami agar total minimal 500 kata). Gunakan 2-4 kalimat yang mudah diucapkan per adegan, tanpa pengulangan atau kalimat pengisi. Tiap adegan membawa satu poin penting yang baru. ${isAuto?'Alurnya: pembuka yang dialami penonton, penjelasan psikologi, langkah praktis, lalu ajakan menyimpan video.':'Alur dan gaya bercerita mengikuti tema terpilih, dengan pembuka yang menarik dan penutup yang jelas.'} Balas HANYA JSON: {"judul":"maks 60 huruf","deskripsi":"2-3 kalimat","hashtags":["#.."],"thumbnail":"maks 5 kata","tokoh":"English: consistent look, clothing, age, hair of main characters","ringkasan":"ringkasan cerita","karakter":[{"nama":"nama tokoh","gender":"pria|wanita","umur":"anak|dewasa|tua"}],"adegan":[{"judul":"maks 4 kata","narasi":"..","visual":"English image prompt faithfully depicting the specific narrated event, place, character actions and emotions; do not add unrelated subjects","latar":"kantor|rumah|taman|kelas|kafe|malam|pasar|jalan|kamar|rumahsakit|pantai|desa|masjid|toko","tokoh":[{"nama":"nama tokoh dari daftar karakter","aksi":"diam|bicara|jalan|tunjuk|bingung|pikir|senang|sedih|napas","lalu":"aksi reaksi di paruh kedua adegan, pilihan sama"}]}]}. Visual setiap adegan WAJIB menggambarkan kejadian yang benar-benar disebut dalam narasinya, bukan ilustrasi generik; adegan digambar 2 sampai 8 tokoh sesuai cerita yang saling berinteraksi, pilih latar dan aksi yang paling sesuai dengan narasi, dan daftar semua tokoh di karakter.`;
       let prompt,web=true;
       if(kat==='drama'){
         say('1/4 Mengarang cerita...',10);
@@ -631,19 +631,20 @@ async function buat(opts={}){
 
     say('3/4 Membaca naskah...',30);
     for(const[i,a]of A.entries()){
-      say(`3/4 Membaca adegan ${i+1}/${jml}...`,30+Math.round(29*i/jml));
+      say(`3/4 Membaca adegan ${i+1}/${jml}...`,30+Math.round(15*i/jml));
       a.audio=await suara(a.narasi);
       a.total=jml;
       a.dur=a.audio.duration+.4;
     }
 
     susunKartun(A,n.karakter||[]);
+    await siapkanGambar(A,n.tokoh||'',gaya,n.karakter||[]);
     say('4/4 Menyusun video. Biarkan halaman terbuka.',60);
     const portrait=C.rasio==='9:16',c=document.createElement('canvas');c.width=portrait?720:W;c.height=portrait?1280:H;$('#live').replaceChildren(c);
     const g=c.getContext('2d'),scene=portrait?document.createElement('canvas'):c;
     if(portrait){scene.width=W;scene.height=H}
     const sg=scene.getContext('2d');
-    frameKartun(sg,A[0],0,Math.min(2,A[0].dur),gaya);
+    frameGambar(sg,A[0],0,Math.min(2,A[0].dur),gaya);
     terapkanPreset(sg,gaya);
     if(portrait)komposisiVertikal(g,scene);
     g.fillStyle='rgba(0,0,0,.32)';g.fillRect(0,0,c.width,c.height);
@@ -675,6 +676,8 @@ async function buat(opts={}){
         await gambar.add(ke/FPS,1/FPS);
         if(ke%30==0){say(`4/4 Menyusun video: ${Math.round(ke/FPS)} dari ${Math.round(total)} detik`,60+Math.round(39*ke/(total*FPS)));await wait(0)}
       }
+      A[i].img?.close();
+      A[i].img=null;
     }
     await suaraMasuk;
     await output.finalize();
@@ -732,7 +735,8 @@ function cfgData(){
 function cfg(auto=false){const c=cfgData();return auto?c.kini:c.baru}
 const RENCANA={psiko:['psiko','psiko','psiko'],drama:['drama','drama','drama'],request:['req','req','req']};
 async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
-  const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
+  const benih=Math.floor(Math.random()*1e6);
+  const rupaAde='Ade Kurnia Sandy, adult Indonesian man, thin dark glasses, maroon cap, white shirt with maroon floral pattern, beige trousers';
   const rupa=gaya==='jkm'||gaya==='gerak'
     ?'clean flat vector illustration, wide 16:9 composition, main subject centered in the upper two thirds'
     :gaya==='preset-07'
@@ -740,13 +744,13 @@ async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
     :gaya==='drama'
       ?'2D Chinese ancient donghua anime illustration, Ghibli-inspired watercolor painting style, expressive faces, clean dark outlines, vertical 9:16 composition, original characters'
       :'cinematic illustration, soft light';
-  let gagalBeruntun=0;
   for(const[i,a]of A.entries()){
-    if(gagalBeruntun>=3)break;
-    say(`Membuat gambar ${i+1}/${A.length}...`,30+Math.round(30*i/A.length));
+    say(`4/4 Membuat visual adegan ${i+1}/${A.length}...`,45+Math.round(15*i/A.length));
     const main=Array.isArray(a.pemeran)?daftarTokoh.filter(k=>a.pemeran.includes(k.nama)):[];
-    const pemeran=main.length?main.map(k=>k.rupa).join('; '):Array.isArray(a.pemeran)&&!a.pemeran.length?'':tokoh;
-    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(`${rupa}, ${a.visual||a.judul}, ${pemeran}, no text, no letters, no watermark`)}?width=1280&height=720&seed=${benih}&nologo=true`;
+    const pemeran=[rupaAde,main.length?main.map(k=>k.rupa).join('; '):tokoh].filter(Boolean).join('; ');
+    const aksi=Array.isArray(a.tokoh)?a.tokoh.map(x=>`${x.nama}: ${x.aksi}${x.lalu?` then ${x.lalu}`:''}`).join('; '):'';
+    const deskripsi=`${rupa}. Scene: ${a.visual||a.narasi||a.judul}. Narration: ${a.narasi||''}. Location: ${a.latar||''}. Character actions: ${aksi}. Character consistency: ${pemeran}. Show only this scene, no text, no letters, no watermark`;
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(deskripsi)}?width=1280&height=720&seed=${benih}&nologo=true`;
     for(let coba=0;coba<2&&!a.img;coba++){
       try{
         const res=await fetch(url,{signal:AbortSignal.timeout(90000)});
@@ -756,8 +760,7 @@ async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
         if(coba===0)await wait(16000);
       }
     }
-    gagalBeruntun=a.img?0:gagalBeruntun+1;
-    if(a.img){const k=document.createElement('canvas');k.width=48;k.height=27;tutup(k.getContext('2d'),a.img,0,0,48,27,1,0);a.buram=k}
+    if(!a.img)throw Error(`Visual adegan ${i+1} gagal dibuat. Periksa koneksi layanan gambar lalu coba lagi.`);
   }
 }
 function tutup(g,im,x,y,w,h,z,geser){const k=Math.max(w/im.width,h/im.height)*z,lw=im.width*k,lh=im.height*k;g.drawImage(im,x+(w-lw)/2+geser*(lw-w)/2,y+(h-lh)/2,lw,lh)}
@@ -965,7 +968,10 @@ function frameGambar(g,sc,i,t,gaya='preset-04'){
   const p=Math.min(1,t/sc.dur);
   g.imageSmoothingQuality='high';
   const preset=GAYA_EDITING[gaya]||GAYA_EDITING['preset-04'];
-  frameKartun(g,sc,i,t,gaya);
+  if(sc.img){
+    const z=1+preset.zoom*(i%2?1-p:p);
+    tutup(g,sc.img,0,0,W,H,z,Math.sin(t*.35)*.08);
+  }else frameKartun(g,sc,i,t,gaya);
   terapkanPreset(g,gaya);
   const semua=String(sc.narasi||'').trim().split(/\s+/),bagi=Math.max(1,Math.ceil(semua.length/12)),n=Math.ceil(semua.length/bagi),ke=Math.min(bagi-1,Math.floor(p*bagi));
   g.font='bold 38px system-ui,sans-serif';g.textAlign='center';
