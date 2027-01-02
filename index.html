@@ -139,7 +139,7 @@ textarea{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px 
     <div class="card m"><label class="sw"><b>Produksi otomatis</b><input type="checkbox"><i></i></label><div class="isi">
 <label class="s">Tema<select id="cTema"><option value="psiko">Psikologi (default)</option><option value="drama">Drama</option><option value="request">Request tema</option></select></label>
 <label class="s" id="requestTemaWrap" hidden>Tema request<textarea id="cRequestTema" rows="2" maxlength="300" placeholder="Contoh: cara mengelola rasa cemas saat memulai usaha"></textarea></label>
-<label class="s">Preset gaya video<select id="cGaya"><option value="preset-01">01 — High-impact action</option><option value="preset-02">02 — Editorial cutout</option><option value="preset-03">03 — Darkmode shortform</option><option value="preset-04">04 — Cinematic dualtone (rekomendasi)</option><option value="preset-05">05 — Warm pastel romance</option><option value="preset-06">06 — Ambient sepia loop</option></select></label>
+<label class="s">Preset gaya video<select id="cGaya"><option value="preset-01">01 — High-impact action</option><option value="preset-02">02 — Editorial cutout</option><option value="preset-03">03 — Darkmode shortform</option><option value="preset-04">04 — Cinematic dualtone</option><option value="preset-05">05 — Warm pastel romance</option><option value="preset-06">06 — Ambient sepia loop</option><option value="preset-07">07 — Referensi kereta 2D (rekomendasi)</option></select></label>
 <label class="s">Jumlah adegan<select id="cAdegan"><option value="11">11 adegan</option><option value="15">15 adegan</option><option value="20">20 adegan</option><option value="25">25 adegan</option><option value="0">Request jumlah khusus</option></select></label>
 <input hidden id="cCustom" type="number" min="4" max="50" step="1" placeholder="Jumlah khusus (4-50)">
 <label class="s">Rasio video<select id="cRasio"><option value="16:9">16:9 — Horizontal</option><option value="9:16">9:16 — Vertikal</option></select></label>
@@ -722,11 +722,12 @@ const GAYA_EDITING={
   'preset-03':{nama:'Darkmode shortform',visual:'warm dark-mode short-form video, dark background, bold high-contrast caption-led composition and clear visual beats',kiri:'#15172b',kanan:'#623a50',alpha:.32,zoom:.06,captionBg:'#f4c95d',captionText:'#171827'},
   'preset-04':{nama:'Cinematic dualtone',visual:'cinematic blue-cool versus amber dual-tone lighting, emotional composition, soft bloom, subtle film grain and dramatic pacing',kiri:'#244e86',kanan:'#e69a43',alpha:.2,zoom:.08,captionBg:'rgba(20,29,48,.82)',captionText:'#fff1cf'},
   'preset-05':{nama:'Warm pastel romance',visual:'warm pastel romance palette, soft bloom, gentle gestures, delicate highlights and slow flowing transitions',kiri:'#efb8b0',kanan:'#f3d9a5',alpha:.18,zoom:.025,captionBg:'rgba(255,248,239,.9)',captionText:'#57404a'},
-  'preset-06':{nama:'Ambient sepia loop',visual:'pale earthy sepia ambient style, soft environmental details, long calm shots, seamless looping motion and restrained contrast',kiri:'#9a8058',kanan:'#d9c49a',alpha:.27,zoom:.012,captionBg:'rgba(68,56,40,.78)',captionText:'#fff4d6'}
+  'preset-06':{nama:'Ambient sepia loop',visual:'pale earthy sepia ambient style, soft environmental details, long calm shots, seamless looping motion and restrained contrast',kiri:'#9a8058',kanan:'#d9c49a',alpha:.27,zoom:.012,captionBg:'rgba(68,56,40,.78)',captionText:'#fff4d6'},
+  'preset-07':{nama:'Referensi kereta 2D',visual:'clean warm 2D vector story illustration inspired by the supplied reference, muted teal and cream palette, soft flat shading, dark rounded outlines, centered character composition, medium close-ups and wide train interior shots, gentle push-in motion, direct hard cuts with brief 120 ms fades, no text or watermark',kiri:'#a8ced0',kanan:'#f1d2ad',alpha:.12,zoom:.045,captionBg:'rgba(19,27,43,.84)',captionText:'#fffaf0'}
 };
 const GAYA_LAMA={jkm:'preset-02',gerak:'preset-01',sinema:'preset-04',drama:'preset-04',lama:'preset-04'};
 const gayaValid=g=>GAYA_EDITING[g]?g:GAYA_LAMA[g]||'preset-04';
-const AWAL={tema:'psiko',gaya:'preset-04',adegan:25,rasio:'16:9',requestTema:''};
+const AWAL={tema:'psiko',gaya:'preset-07',adegan:25,rasio:'16:9',requestTema:''};
 function normalisasiCfg(c={}){
   const tema=['psiko','drama','request'].includes(c.tema)?c.tema:c.tema==='campur'?'psiko':AWAL.tema;
   const adegan=Number(c.adegan);
@@ -751,6 +752,8 @@ async function siapkanGambar(A,tokoh,gaya,daftarTokoh){
   const benih=Math.floor(Math.random()*1e6),tinggi=gaya==='jkm'||gaya==='gerak'?768:1280;
   const rupa=gaya==='jkm'||gaya==='gerak'
     ?'clean flat vector illustration, wide 16:9 composition, main subject centered in the upper two thirds'
+    :gaya==='preset-07'
+      ?'clean warm 2D vector story illustration, muted teal and cream palette, soft flat shading, dark rounded outlines, centered character composition, 16:9 anime editorial style'
     :gaya==='drama'
       ?'2D Chinese ancient donghua anime illustration, Ghibli-inspired watercolor painting style, expressive faces, clean dark outlines, vertical 9:16 composition, original characters'
       :'cinematic illustration, soft light';
@@ -909,6 +912,7 @@ function frameKartun(g,sc,i,t,gaya='preset-04'){
   const p=Math.min(1,t/sc.dur),preset=GAYA_EDITING[gaya]||GAYA_EDITING['preset-04'];
   let z=1+preset.zoom*(i%2?1-p:p);
   if(gaya==='preset-01')z+=.018*Math.sin(t*8);
+  if(gaya==='preset-07')z+=.012*Math.sin(t*2.5);
   g.translate(W/2,H*.55);g.scale(z,z);g.translate(-W/2,-H*.55);
   latarK(g,sc.latar,t);
   const paruh=t>sc.dur*.5,T=sc.cast.map(o=>({...o,aksi:paruh&&o.lalu?o.lalu:o.aksi})),n=T.length,lead=T.findIndex(o=>o.ade),pos=n===2?[390,890]:n===3?[260,640,1020]:n<=5?Array.from({length:n},(_,j)=>150+j*980/(n-1)):Array.from({length:n},(_,j)=>{const d=Math.ceil(n/2),depan=j<d,m=depan?d:n-d,k=depan?j:j-d;return (depan?150:300)+(m>1?k*(depan?980:680)/(m-1):(depan?490:340))}),
@@ -988,7 +992,7 @@ function frameGambar(g,sc,i,t,gaya='preset-04'){
   const tinggi=baris.length*50+34,atas=H-36-tinggi,lebar=Math.max(...baris.map(x=>g.measureText(x).width))+64;
   kotak(g,(W-lebar)/2,atas,lebar,tinggi,20,preset.captionBg);
   g.fillStyle=preset.captionText;baris.forEach((x,j)=>g.fillText(x,W/2,atas+49+j*50));
-  if(i&&t<.3){g.globalAlpha=1-t/.3;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}
+  if(i&&t<(gaya==='preset-07'?0.12:.3)){const dur=gaya==='preset-07'?0.12:.3;g.globalAlpha=1-t/dur;g.fillStyle=gaya==='preset-07'?'#f1d2ad':'#000';g.fillRect(0,0,W,H);g.globalAlpha=1}
 }
 const statSlot=()=>{const x=get('mv_slot',null);return x&&x.tgl===tglLokal()?x:{tgl:tglLokal(),s:{}}};
 function setSlot(slot,st,msg=''){const x=statSlot();x.s[slot]={st,msg};simpanLS('mv_slot',x);renderPapan()}
